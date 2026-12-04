@@ -229,6 +229,9 @@ details.loesung summary{color:var(--gruen)}
 .abzeichen div span{display:grid;place-items:center;width:64px;height:64px;margin:0 auto .3rem;border-radius:50%;background:var(--rand);font-size:1.8rem;filter:grayscale(1);opacity:.5}
 .abzeichen div.hat span{filter:none;opacity:1;background:linear-gradient(135deg,var(--gelb),#ff9d2e);box-shadow:0 4px 14px rgba(255,157,46,.4)}
 .abzeichen div.hat{color:var(--ink)}
+.reset{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;background:#fff;border:2px dashed #c9cfe2;border-radius:16px;padding:.9rem 1.1rem;margin:1.2rem 0}
+.reset p{margin:0;font-size:.95rem;color:var(--grau)}
+.reset .btn.sicher{background:var(--koralle);color:#fff}
 .toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%) translateY(150%);background:var(--navy);color:#fff;padding:.7rem 1.1rem;border-radius:14px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .35s;z-index:99}
 .toast.zeigen{transform:translateX(-50%) translateY(0)}
 footer{text-align:center;color:var(--grau);font-size:.85rem;padding:2rem 1rem 3rem}
@@ -299,6 +302,10 @@ table.daten td,table.daten th{border-bottom:1px solid var(--rand);padding:.45rem
   </div>
 
   <main>
+    <div class="reset">
+      <p><b>🔄 Neue Klasse am iPad?</b> Löscht alle Antworten, XP, Abzeichen und Testergebnisse auf diesem Gerät.</p>
+      <button class="btn leise klein" onclick="allesZuruecksetzen(this)">Alle Antworten zurücksetzen</button>
+    </div>
     <h2>📅 Ein Jahr im Leben von Mia (16)</h2>
     <p>Mia geht in die 10. Klasse in Köln. Ihr Jahr ist ganz normal – und trotzdem hat ihr Immunsystem ständig zu tun. Jede Mission beginnt mit einem Moment aus Mias Jahr.</p>
     <div class="zeitleiste">
@@ -943,7 +950,7 @@ table.daten td,table.daten th{border-bottom:1px solid var(--rand);padding:.45rem
     <ol><li>Das Wichtigste, das ich gelernt habe: …</li><li>Meine Vorstellung, die sich am stärksten verändert hat: Früher dachte ich …, jetzt weiß ich …</li><li>Daran muss ich noch arbeiten: …</li><li>Erstelle eine <b>Concept-Map</b> mit mindestens 12 Begriffen aus dem Glossar.</li></ol>
   </div>
   <div class="abschluss"><span>Alles erledigt? Dann bist du Immun-Expert:in!</span><button class="btn hell" onclick="missionFertig('m7')">🏆 Reihe abschließen (+50 XP)</button></div>
-  <p style="text-align:center;margin-top:1rem"><button class="btn leise klein" onclick="allesZuruecksetzen()">Fortschritt auf diesem Gerät zurücksetzen</button></p>
+  <p style="text-align:center;margin-top:1rem"><button class="btn leise klein" onclick="allesZuruecksetzen(this)">Alle Antworten auf diesem Gerät zurücksetzen</button></p>
 </main></section>
 
 <!-- ================= GLOSSAR ================= -->
@@ -980,8 +987,13 @@ function xpZeigen(){document.getElementById('xpWert').textContent=zustand.xp;
   document.querySelectorAll('.mkarte').forEach(a=>a.classList.toggle('fertig',!!zustand.fertig[a.dataset.m]));
   abzeichenZeigen();}
 function missionFertig(m){if(!zustand.fertig[m]){zustand.fertig[m]=1;zustand.xp+=(m==='m7'?50:30);speichern();xpZeigen();toast('🏅 Abzeichen freigeschaltet!');}else toast('Schon erledigt ✓');}
-function allesZuruecksetzen(){if(!confirmZurueck())return;zustand={xp:0,fertig:{},checkin:{},checkout:{},raster:{},spiele:{},quiz:{}};speichern();location.reload();}
-function confirmZurueck(){const b=document.querySelector('[onclick="allesZuruecksetzen()"]');if(b.dataset.sicher){return true;}b.dataset.sicher=1;b.textContent='Wirklich zurücksetzen? Nochmal tippen';return false;}
+function allesZuruecksetzen(b){
+  if(!b.dataset.sicher){b.dataset.sicher=1;b._alt=b.textContent;b.textContent='Wirklich alles löschen? Nochmal tippen';b.classList.add('sicher');
+    clearTimeout(b._t);b._t=setTimeout(()=>{delete b.dataset.sicher;b.textContent=b._alt;b.classList.remove('sicher');},4000);return;}
+  zustand={xp:0,fertig:{},checkin:{},checkout:{},raster:{},spiele:{},quiz:{}};
+  try{localStorage.removeItem(SPEICHER);}catch(e){}
+  try{sessionStorage.setItem('immun10_reset','1');}catch(e){}
+  location.hash='#start';location.reload();}
 
 /* ---------- Navigation ---------- */
 function zeige(){let h=(location.hash||'#start').slice(1);let ziel=null;
@@ -1216,6 +1228,7 @@ sortSpiel('argItems',['Pro','Contra'],[
  ['Angehörige werden in einer schweren Situation entlastet.','Pro','Sie müssen nicht mehr allein über den mutmaßlichen Willen entscheiden.'],
  ['Die Regel allein behebt den Mangel nicht, wenn Kliniken Spender nicht erkennen.','Contra','Auch die Bundesärztekammer betont, dass zusätzlich Strukturen verbessert werden müssen.']],'argumente');
 schlossNeu();ordnenStart();steckbriefe();diagramm();simulation();positionen();quizBauen();rasterBauen();glossarBauen();xpZeigen();zeige();
+try{if(sessionStorage.getItem('immun10_reset')){sessionStorage.removeItem('immun10_reset');toast('✅ Alles zurückgesetzt – bereit für die nächste Klasse');}}catch(e){}
 </script>
 </body>
 </html>
