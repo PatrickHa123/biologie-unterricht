@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission Sonnenfabrik · Fotosynthese · Biologie Q1</title>
+<meta name="description" content="Digitale Unterrichtsreihe Fotosynthese für die Q1 (Grundkurs, KAS Köln)">
+<style>
+:root{
+  --himmel:#e9f7ff; --creme:#fffaf0; --ink:#1e3324; --grau:#5d6f62; --rand:#e3ead9; --karte:#fff;
+  --sonne:#ffc93c; --orange:#ff9f2e; --blatt:#2e9e5b; --blatt2:#7cc66b; --dunkel:#145a36; --pink:#ff5fa2; --blau:#4a6cff; --violett:#8a5cf6; --rot:#e64b4b; --tuerkis:#18a99a;
+  --t1:#ff9f2e; --t2:#2e9e5b; --t3:#18a99a; --t4:#c58a00; --t5:#ff5fa2; --t6:#4a6cff; --t7:#8a5cf6; --t8:#e0672f; --t9:#145a36; --t10:#d43f8d;
+  --radius:22px; --schatten:0 10px 26px rgba(30,70,40,.09);
+  --rund: ui-rounded,"SF Pro Rounded","Nunito","Varela Round","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+
+body{margin:0;font-family:var(--rund);color:var(--ink);background:linear-gradient(180deg,var(--himmel) 0,var(--creme) 520px);line-height:1.6;font-size:17px}
+a{color:#2457d6}
+img,svg{max-width:100%}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sonne);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* Leiste */
+.leiste{position:sticky;top:0;z-index:50;background:rgba(20,90,54,.95);backdrop-filter:blur(8px);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.leiste .innen{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:.5rem;padding:.45rem .8rem}
+.logo{font-weight:800;color:#fff;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:.35rem}
+.tabs{display:flex;gap:.25rem;overflow-x:auto;flex:1;scrollbar-width:none;padding:.15rem 0}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;color:#d8f3df;text-decoration:none;padding:.32rem .68rem;border-radius:999px;font-size:.86rem;font-weight:700}
+.tabs a.aktiv{background:#fff;color:var(--dunkel)}
+.tabs a.fertig::after{content:" ✓";color:var(--sonne)}
+.punkte{flex:none;background:linear-gradient(135deg,var(--sonne),var(--orange));color:#4a2c00;font-weight:800;border-radius:999px;padding:.3rem .75rem;font-size:.9rem;border:0}
+@media (max-width:640px){.logo b{display:none}}
+/* Hero */
+.hero{position:relative;overflow:hidden}
+.hero .innen{max-width:1120px;margin:0 auto;padding:2.4rem 1.2rem 1.5rem;display:grid;grid-template-columns:1.15fr 1fr;gap:1.5rem;align-items:center}
+.hero h1{font-size:clamp(2.1rem,5.4vw,3.6rem);line-height:1.02;margin:.4rem 0 .7rem;color:var(--dunkel)}
+.hero h1 span{background:linear-gradient(90deg,var(--orange),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:36rem;color:#2f4a36}
+.chip{display:inline-block;background:#fff;border:2px solid var(--blatt2);color:var(--dunkel);padding:.15rem .7rem;border-radius:999px;font-size:.8rem;font-weight:800;letter-spacing:.03em}
+@media (max-width:820px){.hero .innen{grid-template-columns:1fr}.hero-svg{max-height:260px}}
+.sonnenstrahlen{transform-origin:150px 110px;animation:dreh 40s linear infinite}
+@keyframes dreh{to{transform:rotate(360deg)}}
+.schweb{animation:schweb 6s ease-in-out infinite}
+@keyframes schweb{50%{transform:translateY(-8px)}}
+.blattflug{position:absolute;font-size:1.6rem;opacity:.5;animation:flug 18s linear infinite;pointer-events:none}
+@keyframes flug{0%{transform:translate(0,-40px) rotate(0)}100%{transform:translate(-160px,520px) rotate(320deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:.4rem;border:0;border-radius:14px;padding:.65rem 1.05rem;font-weight:800;text-decoration:none;background:var(--blatt);color:#fff;box-shadow:0 6px 16px rgba(46,158,91,.3);transition:transform .12s}
+.btn:hover{transform:translateY(-2px)}
+.btn.sonne{background:linear-gradient(135deg,var(--sonne),var(--orange));color:#4a2c00;box-shadow:0 6px 16px rgba(255,159,46,.35)}
+.btn.leise{background:#fff;color:var(--ink);border:2px solid var(--rand);box-shadow:none}
+.btn.klein{padding:.4rem .75rem;font-size:.88rem;border-radius:11px}
+.btn[disabled]{opacity:.45;cursor:default;transform:none}
+/* Layout */
+main{max-width:1120px;margin:0 auto;padding:1rem 1rem 4rem}
+.ansicht{display:none;animation:rein .35s ease}
+.ansicht.zeigen{display:block}
+@keyframes rein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2{font-size:1.55rem;margin:2.1rem 0 .7rem;line-height:1.2;color:var(--dunkel)}
+h3{font-size:1.18rem;margin:1.4rem 0 .45rem;color:var(--dunkel)}
+.karte{background:var(--karte);border:1px solid var(--rand);border-radius:var(--radius);padding:1.15rem 1.25rem;box-shadow:var(--schatten);margin:1rem 0}
+.raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media (max-width:820px){.zwei{grid-template-columns:1fr}}
+.klein:not(.btn){font-size:.88rem;color:var(--grau)}
+.mitte{text-align:center}
+/* Themenkopf */
+.tkopf{border-radius:28px;padding:1.6rem 1.4rem 1.4rem;color:#fff;position:relative;overflow:hidden;margin-top:1rem}
+.tkopf::after{content:"";position:absolute;right:-60px;bottom:-80px;width:260px;height:260px;border-radius:60% 0 60% 0;background:rgba(255,255,255,.14);transform:rotate(20deg)}
+.tkopf .nr{font-weight:800;font-size:.85rem;letter-spacing:.08em;opacity:.9}
+.tkopf h2{color:#fff;margin:.3rem 0 .35rem;font-size:clamp(1.6rem,4vw,2.3rem)}
+.tkopf p{margin:.2rem 0;max-width:48rem;position:relative;z-index:1}
+.tkopf .leit{background:rgba(255,255,255,.18);display:inline-block;border-radius:14px;padding:.35rem .8rem;margin-top:.6rem;font-weight:800;position:relative;z-index:1}
+/* Kästen */
+.kasten{border-radius:18px;padding:.95rem 1.1rem;margin:1rem 0;border-left:7px solid;background:#fff;box-shadow:var(--schatten)}
+.kasten h4{margin:0 0 .35rem;font-size:1.02rem}
+.kasten p:last-child,.kasten ul:last-child,.kasten ol:last-child{margin-bottom:0}
+.kasten.fall{background:#fff4fa;border-color:var(--pink)}
+.kasten.heft{background:#fffbe6;border-color:var(--sonne)}
+.kasten.buch{background:#eef6ff;border-color:var(--blau)}
+.kasten.exp{background:#ecfbf1;border-color:var(--blatt)}
+.kasten.sprache{background:#f4f0ff;border-color:var(--violett)}
+.kasten.ki{background:#fff1ec;border-color:var(--rot)}
+.kasten.denk{background:#eefcfa;border-color:var(--tuerkis)}
+.kasten.ziel{background:#f6fbef;border-color:var(--blatt2)}
+.kasten.ha{background:#fff7ec;border-color:var(--orange)}
+/* Aufgaben */
+.aufgabe{background:#fff;border:2px solid var(--rand);border-radius:18px;padding:.9rem 1rem;margin:.9rem 0}
+.aufgabe .anr{display:inline-flex;width:1.9rem;height:1.9rem;align-items:center;justify-content:center;border-radius:50%;background:var(--blatt);color:#fff;font-weight:800;margin-right:.4rem;font-size:.9rem}
+.op{font-weight:800;color:var(--dunkel);background:#e5f6e9;border-radius:6px;padding:0 .3rem}
+.stern{color:var(--orange);font-size:.85rem;font-weight:800;margin-left:.3rem}
+details{margin:.45rem 0;border-radius:12px;background:#f6f8f2;border:1px solid var(--rand)}
+details>summary{cursor:pointer;padding:.45rem .8rem;font-weight:800;color:var(--dunkel);list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▸ ";color:var(--blatt)}
+details[open]>summary::before{content:"▾ "}
+details>div{padding:.1rem .9rem .7rem}
+details.tipp{background:#fffbe9}
+details.loes{background:#eefaf1}
+/* Quiz */
+.quiz .frage{background:#fff;border:2px solid var(--rand);border-radius:16px;padding:.8rem 1rem;margin:.7rem 0}
+.quiz .opts{display:grid;gap:.4rem;margin-top:.5rem}
+.quiz .opts button{text-align:left;background:#f7faf4;border:2px solid var(--rand);border-radius:12px;padding:.5rem .7rem}
+.quiz .opts button:hover{border-color:var(--blatt2)}
+.quiz .opts button.richtig{background:#dcf7e4;border-color:var(--blatt)}
+.quiz .opts button.falsch{background:#ffe4e4;border-color:var(--rot)}
+.quiz .fb{margin-top:.45rem;font-size:.94rem;display:none}
+.quiz .fb.zeigen{display:block}
+.quiz .ergebnis{font-weight:800;margin-top:.6rem}
+/* Check-in */
+.aussage{display:grid;grid-template-columns:1fr auto;gap:.6rem;align-items:center;background:#fff;border:2px solid var(--rand);border-radius:16px;padding:.7rem .9rem;margin:.55rem 0}
+.wahl{display:flex;gap:.3rem;flex-wrap:wrap}
+.wahl button{border:2px solid var(--rand);background:#fff;border-radius:999px;padding:.25rem .65rem;font-size:.85rem;font-weight:700}
+.wahl button.an{background:var(--blatt);border-color:var(--blatt);color:#fff}
+.wahl button.an.n{background:var(--rot);border-color:var(--rot)}
+.wahl button.an.u{background:var(--grau);border-color:var(--grau)}
+@media (max-width:640px){.aussage{grid-template-columns:1fr}}
+/* Raster/Tabelle */
+table{border-collapse:collapse;width:100%;background:#fff;font-size:.93rem}
+th,td{border:1px solid var(--rand);padding:.42rem .55rem;text-align:left;vertical-align:top}
+th{background:#eef7e8}
+.tw{overflow-x:auto;border-radius:12px}
+.kr td:nth-child(n+2){text-align:center;width:3.4rem}
+.kr button{width:2rem;height:2rem;border-radius:50%;border:2px solid var(--rand);background:#fff}
+.kr button.an{background:var(--blatt2);border-color:var(--blatt)}
+/* Simulationen */
+.sim{background:#fff;border:2px solid var(--rand);border-radius:22px;padding:1rem;margin:1rem 0;box-shadow:var(--schatten)}
+.sim h4{margin:.1rem 0 .5rem;font-size:1.05rem;color:var(--dunkel)}
+.sim .tag{display:inline-block;background:var(--sonne);color:#4a2c00;font-size:.72rem;font-weight:800;border-radius:6px;padding:.05rem .45rem;margin-right:.35rem;vertical-align:middle}
+.steuer{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.6rem 0}
+.regler{display:grid;grid-template-columns:7.5rem minmax(0,1fr) minmax(3.5rem,auto);gap:.5rem;align-items:center;margin:.35rem 0}
+@media (max-width:500px){.regler{grid-template-columns:5.8rem minmax(0,1fr) minmax(3rem,auto);font-size:.92rem}}
+.regler input{width:100%;accent-color:var(--blatt)}
+.regler output{font-weight:800;text-align:right}
+.anzeige{background:#f2f8ee;border-radius:14px;padding:.6rem .8rem;font-weight:700}
+.toggle{border:2px solid var(--rand);background:#fff;border-radius:12px;padding:.4rem .7rem;font-weight:700}
+.toggle.an{background:#e3f6e8;border-color:var(--blatt)}
+canvas{width:100%;height:auto;display:block;border-radius:14px;background:#f8fbf5}
+/* Externe Medien */
+.extern{background:linear-gradient(135deg,#eef7ff,#f6fff1);border:2px dashed #b8d3c0;border-radius:18px;padding:1rem;text-align:center;margin:1rem 0}
+.extern iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px}
+.extern img{border-radius:12px;max-height:440px}
+.quelle{font-size:.78rem;color:var(--grau);margin-top:.35rem}
+/* Schema */
+.schema-wrap{background:#fff;border-radius:24px;border:2px solid var(--rand);padding:.6rem;box-shadow:var(--schatten)}
+#schema .st{opacity:0;transition:opacity .5s}
+#schema[data-l="1"] .s1,#schema[data-l="2"] .s1:not(.nur1),#schema[data-l="2"] .s2,
+#schema[data-l="3"] .s1:not(.nur1),#schema[data-l="3"] .s2,#schema[data-l="3"] .s3,
+#schema[data-l="4"] .s1:not(.nur1),#schema[data-l="4"] .s2,#schema[data-l="4"] .s3,#schema[data-l="4"] .s4,
+#schema[data-l="5"] .s1:not(.nur1),#schema[data-l="5"] .s2,#schema[data-l="5"] .s3,#schema[data-l="5"] .s4,#schema[data-l="5"] .s5,
+#schema[data-l="6"] .s1:not(.nur1),#schema[data-l="6"] .s2,#schema[data-l="6"] .s3,#schema[data-l="6"] .s4,#schema[data-l="6"] .s5,#schema[data-l="6"] .s6,
+#schema[data-l="7"] .st:not(.nur1):not(.s8),
+#schema[data-l="8"] .st:not(.nur1){opacity:1}
+#schema.verdeckt .lab{fill:transparent;stroke:none}
+#schema.verdeckt .labbox{fill:#ffe9a8;cursor:pointer}
+#schema text{font-family:var(--rund)}
+.stufen{display:flex;gap:.3rem;flex-wrap:wrap;margin:.5rem 0}
+.stufen button{border:2px solid var(--rand);background:#fff;border-radius:999px;padding:.25rem .7rem;font-weight:800;font-size:.85rem}
+.stufen button.an{background:var(--dunkel);border-color:var(--dunkel);color:#fff}
+.stufen button.zu{opacity:.45}
+/* Abzeichen */
+.abz{display:flex;gap:.6rem;flex-wrap:wrap}
+.abz span{background:#fff;border:2px solid var(--rand);border-radius:16px;padding:.4rem .7rem;font-weight:800;opacity:.4}
+.abz span.hat{opacity:1;border-color:var(--sonne);box-shadow:0 0 0 3px #fff3c4}
+.fertigbtn{margin-top:1.4rem;display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+/* Themenkarten Start */
+.tkarte{display:block;text-decoration:none;color:var(--ink);background:#fff;border-radius:22px;padding:1rem 1.1rem;border:2px solid var(--rand);box-shadow:var(--schatten);position:relative;overflow:hidden;transition:transform .15s}
+.tkarte:hover{transform:translateY(-3px)}
+.tkarte .tn{font-weight:800;font-size:.8rem;letter-spacing:.06em}
+.tkarte h3{margin:.25rem 0 .2rem}
+.tkarte p{margin:0;font-size:.92rem;color:var(--grau)}
+.tkarte.fertig::after{content:"✓";position:absolute;right:.9rem;top:.7rem;background:var(--sonne);border-radius:50%;width:1.7rem;height:1.7rem;display:flex;align-items:center;justify-content:center;font-weight:800}
+.glossar dt{font-weight:800;color:var(--dunkel);margin-top:.6rem}
+.glossar dd{margin:0 0 .2rem 0}
+.suche{width:100%;padding:.6rem .9rem;border-radius:14px;border:2px solid var(--rand);font:inherit}
+.drag{display:inline-block;background:#fff8d8;border:2px solid var(--sonne);border-radius:10px;padding:.2rem .55rem;margin:.2rem;font-weight:800;cursor:pointer;user-select:none}
+.drag.gewaehlt{background:var(--sonne)}
+.drag.weg{opacity:.3;pointer-events:none}
+.ziel{fill:#fff;stroke:#9cbf9f;stroke-dasharray:5 4;stroke-width:2;cursor:pointer}
+.ziel.ok{fill:#dff6e5;stroke:var(--blatt);stroke-dasharray:none}
+.ziel.no{fill:#ffe1e1;stroke:var(--rot)}
+footer{max-width:1120px;margin:0 auto;padding:1.5rem 1rem 3rem;color:var(--grau);font-size:.85rem;border-top:1px solid var(--rand)}
+.toast{opacity:0;position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%) translateY(150%);background:var(--dunkel);color:#fff;padding:.6rem 1rem;border-radius:14px;font-weight:800;z-index:99;transition:transform .3s}
+.toast.zeigen{opacity:1;transform:translateX(-50%) translateY(0)}
+@media print{.leiste,.tabs,.punkte,.fertigbtn,.blattflug{display:none!important}.ansicht{display:block!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<a class="sr" href="#inhalt">Zum Inhalt springen</a>
+<div class="leiste"><div class="innen">
+  <a class="logo" href="#start">☀️<b>Sonnenfabrik</b></a>
+  <nav class="tabs" id="tabs" aria-label="Themen">
+    <a href="#start">Start</a><a href="#t1">1</a><a href="#t2">2</a><a href="#t3">3</a><a href="#t4">4</a><a href="#t5">5</a><a href="#t6">6</a><a href="#t7">7</a><a href="#t8">8</a><a href="#t9">9</a><a href="#t10">10</a><a href="#schema-seite">🌀 Schema</a><a href="#training">📝 Klausurtraining</a><a href="#abschluss">🏁 Check-out</a><a href="#glossar">📖 Glossar</a>
+  </nav>
+  <button class="punkte" id="punkte" title="Sonnenpunkte">☀ 0</button>
+</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><marker id="pf2" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12z" fill="#333"/></marker><marker id="pfeil" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12z" fill="#555"/></marker></defs></svg>
+
+<main id="inhalt">
+
+<!-- ===================== START ===================== -->
+<section class="ansicht" id="start">
+ <div class="hero">
+  <span class="blattflug" style="left:72%;top:0">🍃</span><span class="blattflug" style="left:40%;top:-30px;animation-delay:-7s">🌿</span><span class="blattflug" style="left:90%;top:-10px;animation-delay:-12s">🍂</span>
+  <div class="innen">
+   <div>
+    <span class="chip">Q1 · Grundkurs · Stoffwechselphysiologie</span>
+    <h1>Mission <span>Sonnenfabrik</span></h1>
+    <p>Pflanzen bauen aus Luft, Wasser und Licht ihren ganzen Körper auf und versorgen nebenbei fast alles Leben auf der Erde mit Nahrung und Sauerstoff. Wie diese „Fabrik“ im Blatt funktioniert, findest du in zehn Themen heraus. Am Ende kannst du eine Indoor-Farm beraten, die ihre Pflanzen unter <b style="color:var(--pink)">pinkem Licht</b> wachsen lässt.</p>
+    <p style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem"><a class="btn sonne" href="#checkin">☀ Mit dem Check-in starten</a><a class="btn leise" href="#t1">Direkt zu Thema 1</a></p>
+   </div>
+   <svg class="hero-svg" viewBox="0 0 420 300" role="img" aria-label="Sonne, Blatt und pinkes LED-Regal">
+    <g class="sonnenstrahlen"><g stroke="#ffc93c" stroke-width="7" stroke-linecap="round">
+     <line x1="150" y1="20" x2="150" y2="0"/><line x1="150" y1="200" x2="150" y2="220"/><line x1="60" y1="110" x2="40" y2="110"/><line x1="240" y1="110" x2="260" y2="110"/>
+     <line x1="86" y1="46" x2="72" y2="32"/><line x1="214" y1="174" x2="228" y2="188"/><line x1="214" y1="46" x2="228" y2="32"/><line x1="86" y1="174" x2="72" y2="188"/></g></g>
+    <circle cx="150" cy="110" r="62" fill="#ffd54f"/><circle cx="150" cy="110" r="48" fill="#ffe27a"/>
+    <circle cx="132" cy="102" r="6" fill="#5b3a00"/><circle cx="168" cy="102" r="6" fill="#5b3a00"/><path d="M128 124 Q150 142 172 124" stroke="#5b3a00" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <g class="schweb"><path d="M250 250 C250 170 330 120 400 120 C400 200 330 250 250 250Z" fill="#2e9e5b"/><path d="M262 240 C300 200 340 170 392 128" stroke="#a7e3a0" stroke-width="5" fill="none" stroke-linecap="round"/>
+     <path d="M300 205 L320 215 M330 175 L352 182 M285 222 L292 240" stroke="#a7e3a0" stroke-width="3" stroke-linecap="round"/></g>
+    <g transform="translate(20,215)"><rect width="170" height="70" rx="10" fill="#3a2a4a"/><rect x="8" y="6" width="154" height="8" rx="4" fill="#ff5fa2"/><rect x="8" y="6" width="154" height="8" rx="4" fill="#ff8fc0" opacity=".6"><animate attributeName="opacity" values=".2;.8;.2" dur="3s" repeatCount="indefinite"/></rect>
+     <path d="M8 14 L162 14 L170 62 L0 62Z" fill="#ff5fa2" opacity=".18"/>
+     <g fill="#7cc66b"><ellipse cx="30" cy="55" rx="14" ry="9"/><ellipse cx="70" cy="55" rx="14" ry="9"/><ellipse cx="110" cy="55" rx="14" ry="9"/><ellipse cx="150" cy="55" rx="14" ry="9"/></g></g>
+   </svg>
+  </div>
+ </div>
+
+ <div class="kasten fall">
+  <h4>📦 Der Fall: Die Indoor-Farm „Rheingrün“ (fiktiv)</h4>
+  <p>Ein Kölner Start-up baut in einer alten Lagerhalle in Ehrenfeld eine <b>Vertical Farm</b>: Salat und Kräuter wachsen ohne Erde und ohne Sonnenlicht in zehn Etagen übereinander. Wer die Halle betritt, steht in <b>pinkem</b> Licht. Die Gründerinnen haben noch viele Fragen: Warum gerade pink? Wie viel CO₂ sollen sie einleiten? Lohnt sich das überhaupt? Ihr seid das Beraterteam. Am Ende jedes Themas löst ihr einen Teil des Falls.</p>
+  <p class="klein">„Rheingrün“ ist ausgedacht. Pinkes LED-Licht in Indoor-Farmen gibt es aber wirklich, z. B. in sogenannten „Pinkhouses“ (Bericht von NPR, engl.: <a href="https://www.npr.org/sections/thesalt/2013/05/21/185758529/vertical-pinkhouses-the-future-of-urban-farming" target="_blank" rel="noopener">Vertical Pinkhouses</a>).</p>
+ </div>
+
+ <h2>🗺️ Dein Weg durch die Reihe</h2>
+ <p>Die Themen bauen aufeinander auf. Nach Thema 5 und nach Thema 10 gibt es eine Übungsklausur. Das <b>Überblicksschema</b> wächst mit jedem Thema mit.</p>
+ <div class="raster" id="themenkarten"></div>
+
+ <div class="zwei">
+  <div class="kasten ziel"><h4>🎯 Am Ende der Reihe kannst du …</h4>
+   <ul>
+    <li>funktionale Angepasstheiten von Blatt und Chloroplast an die Fotosynthese erklären,</li>
+    <li>das Wirkungsspektrum der Fotosynthese mit den Pigmenten aus der Chromatografie erklären,</li>
+    <li>den Zusammenhang von Primär- und Sekundärreaktionen stofflich und energetisch erläutern (inkl. Calvin-Zyklus: Fixierung, Reduktion, Regeneration),</li>
+    <li>Daten zur Abhängigkeit der Fotosyntheserate von abiotischen Faktoren analysieren.</li>
+   </ul></div>
+  <div class="kasten heft"><h4>✏️ So arbeitest du</h4>
+   <ul>
+    <li><b>Ergebnisse ins Heft</b>, wenn du den gelben Kasten siehst.</li>
+    <li><b>Hilfen</b> nur öffnen, wenn du festhängst: erst Tipp 1, dann Tipp 2, zuletzt die Lösung.</li>
+    <li><b>☀ Sonnenpunkte</b> gibt es für Quizze, Simulationen und abgeschlossene Themen. Dein Stand wird nur in diesem Browser gespeichert.</li>
+    <li>📘 = Verweis auf <i>Biologie heute SII</i></li>
+   </ul></div>
+ </div>
+ <div class="abz" id="abzeichen"></div>
+
+ <h2 id="checkin">🔎 Check-in: Was denkst du jetzt?</h2>
+ <p>Entscheide spontan, ob die Aussage stimmt. Hier gibt es noch keine Auflösung. Am Ende der Reihe schaust du dir deine Antworten wieder an.</p>
+ <div id="checkin-liste"></div>
+ <h3>Wie fit fühlst du dich?</h3>
+ <p class="klein">1 = noch gar nicht · 4 = sicher. Am Ende der Reihe schätzt du dich noch einmal ein.</p>
+ <div class="tw"><table class="kr" id="kr-vorher"></table></div>
+</section>
+
+<!-- ===================== THEMA 1 ===================== -->
+<section class="ansicht" id="t1">
+ <div class="tkopf" style="background:linear-gradient(135deg,#ff9f2e,#ffc93c)">
+  <div class="nr">THEMA 1</div>
+  <h2>Woher kommt die Masse?</h2>
+  <p>Ein Baum wiegt Tonnen, aber die Erde in seinem Topf nimmt kaum ab. Woher nimmt die Pflanze ihre Baustoffe und ihre Energie?</p>
+  <span class="leit">Leitfrage: Wovon lebt eine Pflanze?</span>
+ </div>
+
+ <div class="kasten denk"><h4>🌳 Phänomen: Der Weidenversuch</h4>
+  <p>Jan Baptist van Helmont pflanzte um 1640 eine 2,3 kg schwere Weide in 90 kg getrocknete Erde und goss nur mit Regenwasser. Nach fünf Jahren wog die Weide 76,7 kg. Die Erde hatte nur etwa 60 g an Masse verloren.</p>
+ </div>
+ <div class="aufgabe"><span class="anr">1</span><span class="op">Stelle</span> eine Hypothese <span class="op">auf</span>, woher die zusätzlichen rund 74 kg Weide stammen. Notiere sie im Heft.
+  <details class="tipp"><summary>Tipp 1</summary><div>Van Helmont selbst dachte: aus dem Wasser. Liegt er damit ganz richtig?</div></details>
+  <details class="tipp"><summary>Tipp 2</summary><div>Holz besteht vor allem aus Kohlenhydraten wie Cellulose (C, H, O). Woher kommen die C-Atome, wenn nicht aus der Erde?</div></details>
+  <details class="loes"><summary>Lösung</summary><div>Der größte Teil der Trockenmasse stammt aus dem <b>Kohlenstoffdioxid der Luft</b>. Wasser liefert Wasserstoff (und ist Lösungsmittel). Aus dem Boden kommen nur Mineralstoffe, also die 60 g. Die Energie für den Aufbau liefert das <b>Licht</b>.</div></details>
+ </div>
+
+ <div class="sim" id="sim-glocke">
+  <h4><span class="tag">SIMULATION</span>Glasglocken-Labor (nach Joseph Priestley, 1771)</h4>
+  <p class="klein">Stelle Objekte unter die Glocke, schalte das Licht ein oder aus und starte. Die Werte sind vereinfacht. Das Tier steht für einen beliebigen Organismus, der Sauerstoff veratmet. Es wird nur simuliert.</p>
+  <div class="steuer" id="glocke-wahl">
+   <button class="toggle" data-o="pflanze">🌱 Pflanze</button><button class="toggle" data-o="tier">🐭 Tier</button><button class="toggle" data-o="kerze">🕯️ Kerze</button><button class="toggle an" data-o="licht">💡 Licht an</button>
+   <button class="btn klein" id="glocke-start">▶ Start (10 h)</button>
+  </div>
+  <div class="zwei">
+   <svg viewBox="0 0 300 220" id="glocke-svg" aria-label="Glasglocke">
+    <rect x="20" y="190" width="260" height="14" rx="6" fill="#8b5a2b"/>
+    <path d="M60 190 L60 90 Q60 30 150 30 Q240 30 240 90 L240 190" fill="#dff3ff" fill-opacity=".45" stroke="#9cc7e0" stroke-width="3"/>
+    <g id="glocke-inhalt"></g>
+    <g id="glocke-lampe"><path d="M255 10 l30 0 l-6 18 l-18 0z" fill="#ffd54f"/><path d="M262 28 L200 120 L280 120 Z" fill="#fff3a0" opacity=".35"/></g>
+   </svg>
+   <div>
+    <div class="regler"><span>O₂-Anteil</span><progress id="g-o2" max="30" value="21" style="width:100%"></progress><output id="g-o2t">21 %</output></div>
+    <div class="regler"><span>CO₂ (rel.)</span><progress id="g-co2" max="30" value="4" style="width:100%"></progress><output id="g-co2t">4</output></div>
+    <div class="regler"><span>Zeit</span><progress id="g-zeit" max="10" value="0" style="width:100%"></progress><output id="g-zeitt">0 h</output></div>
+    <p class="anzeige" id="g-text">Wähle Objekte und starte den Versuch.</p>
+   </div>
+  </div>
+ </div>
+ <div class="aufgabe"><span class="anr">2</span><span class="op">Untersuche</span> mit dem Glasglocken-Labor mindestens vier Ansätze. Halte jeweils Ansatz und Ergebnis in einer Tabelle im Heft fest. <span class="op">Leite</span> daraus <span class="op">ab</span>, welche Stoffe die Pflanze bei Licht aufnimmt und abgibt und was sich im Dunkeln ändert.
+  <details class="tipp"><summary>Tipp</summary><div>Vergleiche Pflanze + Kerze <b>mit</b> und <b>ohne</b> Licht. Und: Was passiert mit der Pflanze allein im Dunkeln?</div></details>
+  <details class="loes"><summary>Lösung</summary><div>Bei Licht nimmt die Pflanze CO₂ auf und gibt O₂ ab (Fotosynthese überwiegt). Im Dunkeln verbraucht sie O₂ und gibt CO₂ ab, denn Pflanzen betreiben <b>immer Zellatmung</b>. Tier und Kerze verbrauchen O₂. Nur zusammen mit einer belichteten Pflanze bleibt die Luft „gut“.</div></details>
+ </div>
+
+ <div class="kasten heft"><h4>✏️ Ins Heft: Fotosynthese als Stoff- und Energieumwandlung</h4>
+  <p style="font-size:1.15rem;text-align:center;margin:.6rem 0"><b>6 CO₂ + 12 H₂O</b> <span style="white-space:nowrap">—Licht, Chlorophyll→</span> <b>C₆H₁₂O₆ + 6 O₂ + 6 H₂O</b></p>
+  <ul>
+   <li><b>Stoffumwandlung:</b> energiearme anorganische Stoffe (CO₂, H₂O) werden zu energiereicher organischer Glucose. Dieser Vorgang ist ein <b>aufbauender Stoffwechsel</b> (Assimilation).</li>
+   <li><b>Energieumwandlung:</b> Lichtenergie wird in chemische Energie umgewandelt. Licht ist kein Stoff und wird nicht „eingebaut“.</li>
+   <li>Fotoautotrophe Lebewesen sind <b>Produzenten</b>. Heterotrophe Lebewesen leben von deren Biomasse und deren Sauerstoff.</li>
+   <li>Fotosynthese und Zellatmung bilden einen <b>Stoffkreislauf</b>. Die Energie fließt dagegen nur in eine Richtung: Am Ende wird sie als Wärme entwertet.</li>
+  </ul>
+  <p class="klein">Warum 12 H₂O links und 6 H₂O rechts? Das klärt sich in Thema 6. Der Sauerstoff stammt nämlich aus dem Wasser.</p>
+ </div>
+
+ <div class="kasten buch"><h4>📘 Buch S. 126–127</h4>
+  <p>Lies „Bedeutung der Fotosynthese“ und betrachte Abb. 2 (Beziehungen zwischen autotrophen und heterotrophen Lebewesen).</p>
+  <p><b>Übung:</b> Material A „Kohlenstoffdioxid-Verbrauch von Gerstenpflanzen“ (S. 127), Aufgaben 1 und 2.</p>
+  <details class="tipp"><summary>Tipp zu A1</summary><div>Warum sinkt die CO₂-Konzentration in Luft und steigt in CO₂-armer Luft, bis beide bei etwa 0,012 Vol.-% gleich sind? Denke an zwei Prozesse, die gleichzeitig ablaufen.</div></details>
+  <details class="loes"><summary>Lösungsskizze</summary><div><b>A1:</b> In normaler Luft nimmt die Gerste CO₂ auf, weil die Fotosynthese die Zellatmung überwiegt. Die CO₂-Konzentration sinkt, bis CO₂-Verbrauch (Fotosynthese) und CO₂-Abgabe (Zellatmung) gleich groß sind. In CO₂-armer Luft ist die Fotosynthese anfangs durch CO₂-Mangel begrenzt, die Atmung gibt mehr CO₂ ab, als verbraucht wird, und die Konzentration steigt bis zum gleichen Gleichgewichtswert (CO₂-Kompensationspunkt). <b>A2:</b> Nein, langfristig nicht: Netto wird keine Biomasse aufgebaut (keine Nettofotosynthese), Wachstum ist unmöglich. Im Dunkeln würden sogar Reserven abgebaut.</div></details>
+ </div>
+
+ <div class="kasten fall"><h4>📦 Fall Rheingrün, Teil 1</h4><p>Die Gründerin fragt: „Unsere Halle ist dicht. Müssen wir CO₂ zuführen, oder reicht die Luft der Mitarbeitenden?“ Begründe deine erste Einschätzung mit Material A (S. 127). In Thema 10 rechnest du genauer nach.</p></div>
+
+ <div class="quiz" data-quiz="q1"></div>
+ <div class="fertigbtn"><button class="btn sonne" data-fertig="t1">✓ Thema 1 abschließen (+20 ☀)</button><a class="btn leise" href="#schema-seite">🌀 Zum Schema (Stufe 1)</a><a class="btn leise" href="#t2">Weiter zu Thema 2 →</a></div>
+</section>
+
+<!-- ===================== THEMA 2 ===================== -->
+<section class="ansicht" id="t2">
+ <div class="tkopf" style="background:linear-gradient(135deg,#2e9e5b,#7cc66b)">
+  <div class="nr">THEMA 2</div>
+  <h2>Das Blatt als Solarkraftwerk</h2>
+  <p>Ein Laubbaum breitet seine Blätter auf einer Fläche so groß wie ein Fußballfeld aus. Was macht ein Blatt zum perfekten Kraftwerk, und wo genau sitzt die Fabrik?</p>
+  <span class="leit">Leitfrage: Welche Blattstrukturen sind für die Fotosynthese von Bedeutung?</span>
+ </div>
+
+ <div class="kasten denk"><h4>🔬 Wiederholung (EF): Zellen und Gewebe</h4><p>Ein Organ besteht aus Geweben, ein Gewebe aus gleichartigen Zellen. Im Blatt hat jedes Gewebe eine eigene Aufgabe. Diese Arbeitsteilung heißt <b>Zelldifferenzierung</b> (Basiskonzept Entwicklung).</p></div>
+
+ <div class="sim" id="sim-blatt">
+  <h4><span class="tag">INTERAKTIV</span>Blattquerschnitt zum Antippen</h4>
+  <p class="klein">Tippe auf die Gewebe und finde heraus, welche Aufgabe sie für die Fotosynthese haben.</p>
+  <svg viewBox="0 0 700 330" id="blatt-svg" role="img" aria-label="Schematischer Blattquerschnitt"></svg>
+  <div class="anzeige" id="blatt-info">👆 Tippe auf ein Gewebe.</div>
+ </div>
+
+ <div class="aufgabe"><span class="anr">1</span><span class="op">Zeichne</span> einen schematischen Blattquerschnitt ins Heft und <span class="op">beschrifte</span> ihn. <span class="op">Ordne</span> jedem Gewebe in einer Tabelle Struktur und Funktion <span class="op">zu</span>. Berücksichtige, wie die Zellen mit CO₂, Wasser und Licht versorgt werden.
+  <details class="tipp"><summary>Tipp: Tabellenkopf</summary><div>Gewebe | Bau (Struktur) | Bedeutung für die Fotosynthese (Funktion)</div></details>
+  <details class="loes"><summary>Lösung</summary><div><div class="tw"><table>
+   <tr><th>Gewebe</th><th>Struktur</th><th>Funktion</th></tr>
+   <tr><td>Kutikula</td><td>wachsartige Schicht</td><td>Verdunstungsschutz, durchsichtig für Licht</td></tr>
+   <tr><td>obere Epidermis</td><td>einschichtig, lückenlos, ohne Chloroplasten</td><td>Schutz, Licht dringt ungehindert ein</td></tr>
+   <tr><td>Palisadengewebe</td><td>lange, dicht stehende Zellen mit sehr vielen Chloroplasten</td><td>Hauptort der Fotosynthese, maximale Lichtausbeute</td></tr>
+   <tr><td>Schwammgewebe</td><td>rundliche Zellen, große Interzellularen, weniger Chloroplasten</td><td>Gasaustausch (CO₂ hin, O₂/H₂O-Dampf weg), große innere Oberfläche</td></tr>
+   <tr><td>Leitbündel</td><td>Xylem (Wasser, Mineralstoffe), Phloem (Assimilate)</td><td>Versorgung mit Wasser, Abtransport der Glucose (als Saccharose)</td></tr>
+   <tr><td>untere Epidermis mit Spaltöffnungen</td><td>Schließzellen (mit Chloroplasten) umschließen einen Spalt</td><td>regulierbarer Gasaustausch und Transpiration</td></tr>
+  </table></div></div></details>
+ </div>
+
+ <h3>🔭 Die Fabrik im Inneren: der Chloroplast</h3>
+ <div class="zwei">
+  <svg viewBox="0 0 420 250" role="img" aria-label="Feinbau eines Chloroplasten">
+   <ellipse cx="200" cy="125" rx="185" ry="100" fill="#cdeec0" stroke="#2e9e5b" stroke-width="5"/>
+   <ellipse cx="200" cy="125" rx="175" ry="91" fill="#e2f6d6" stroke="#5fb36a" stroke-width="2"/>
+   <g fill="#3e9c52" stroke="#1f6b35" stroke-width="1.2">
+    <g id="granum1"><rect x="80" y="85" width="56" height="9" rx="4.5"/><rect x="80" y="96" width="56" height="9" rx="4.5"/><rect x="80" y="107" width="56" height="9" rx="4.5"/><rect x="80" y="118" width="56" height="9" rx="4.5"/><rect x="80" y="129" width="56" height="9" rx="4.5"/></g>
+    <use href="#granum1" x="95" y="-20"/><use href="#granum1" x="190" y="5"/><use href="#granum1" x="95" y="40"/>
+   </g>
+   <path d="M136 110 L175 95 M136 125 L175 140 M231 95 L270 120 M231 140 L270 130" stroke="#3e9c52" stroke-width="4"/>
+   <ellipse cx="320" cy="180" rx="22" ry="13" fill="#fff" stroke="#bbb"/><circle cx="150" cy="190" r="4" fill="#8a5cf6"/><circle cx="160" cy="196" r="4" fill="#8a5cf6"/><path d="M250 190 q10 -12 20 0 q10 12 20 0" stroke="#e0672f" fill="none" stroke-width="2"/>
+   <g font-size="12" font-weight="700" fill="#145a36">
+    <text x="10" y="18">äußere + innere Membran</text><line x1="70" y1="22" x2="70" y2="48" stroke="#145a36"/>
+    <text x="300" y="20">Stroma (Grundsubstanz)</text><line x1="330" y1="24" x2="300" y2="70" stroke="#145a36"/>
+    <text x="5" y="246">Granum (Thylakoidstapel)</text><line x1="70" y1="234" x2="100" y2="140" stroke="#145a36"/>
+    <text x="200" y="246">Stromathylakoid</text><line x1="240" y1="234" x2="250" y2="132" stroke="#145a36"/>
+    <text x="330" y="238">Stärkekorn</text><text x="120" y="215" fill="#8a5cf6">Ribosomen</text><text x="262" y="215" fill="#e0672f">ringf. DNA</text>
+   </g>
+  </svg>
+  <div>
+   <div class="extern" data-typ="bild" data-src="https://commons.wikimedia.org/wiki/Special:FilePath/Chloroplast_in_leaf_of_Anemone_sp_TEM_85000x.png?width=900" data-alt="Elektronenmikroskopisches Bild eines Chloroplasten mit gestapelten Thylakoiden" data-quelle='Foto: and3k &amp; caper437, <a href="https://commons.wikimedia.org/wiki/File:Chloroplast_in_leaf_of_Anemone_sp_TEM_85000x.png" target="_blank" rel="noopener">Wikimedia Commons</a>, CC BY-SA 3.0'>
+    <p>🔬 <b>Echtes EM-Bild</b> eines Chloroplasten (Anemone, 85 000-fach)</p></div>
+   <div class="aufgabe"><span class="anr">2</span><span class="op">Vergleiche</span> das EM-Bild mit dem Schema. <span class="op">Erkläre</span>, warum die Faltung der Thylakoidmembran zu Grana sinnvoll ist (Prinzip der Oberflächenvergrößerung).
+    <details class="loes"><summary>Lösung</summary><div>In der Thylakoidmembran liegen die Blattfarbstoffe und die Enzyme der lichtabhängigen Reaktionen. Durch die Stapelung zu Grana entsteht auf kleinem Raum eine sehr große Membranfläche. So passen mehr Pigmente und Reaktionszentren hinein, und es kann mehr Licht absorbiert werden. Außerdem trennt die Membran zwei Reaktionsräume: Thylakoidinnenraum und Stroma (<b>Kompartimentierung</b>).</div></details></div>
+  </div>
+ </div>
+ <div class="kasten heft"><h4>✏️ Ins Heft: Feinbau des Chloroplasten</h4><p>Skizze mit Beschriftung: Doppelmembran, Stroma, Thylakoide, Granum, Stromathylakoid, Stärkekorn, ringförmige DNA, Ribosomen. Notiere dazu: <b>In der Thylakoidmembran</b> liegen die Pigmente, <b>im Stroma</b> die Enzyme für den Aufbau der Glucose.</p></div>
+
+ <div class="kasten exp"><h4>🧪 Gedankenexperiment: Das panaschierte Blatt</h4>
+  <div class="zwei">
+   <svg viewBox="0 0 320 170" role="img" aria-label="Panaschiertes Blatt vor und nach Iodprobe">
+    <g transform="translate(10,10)"><path d="M70 150 C10 110 10 40 70 5 C130 40 130 110 70 150Z" fill="#f5f5e8" stroke="#888"/><path d="M70 135 C30 105 30 50 70 22 C110 50 110 105 70 135Z" fill="#3fa654"/><line x1="70" y1="10" x2="70" y2="150" stroke="#2a6b3a"/><text x="70" y="165" text-anchor="middle" font-size="11">vorher</text></g>
+    <path d="M150 85 h30" stroke="#555" stroke-width="3" marker-end="url(#pfeil)"/><text x="165" y="76" font-size="10" text-anchor="middle">Iod</text>
+    <g transform="translate(180,10)"><path d="M70 150 C10 110 10 40 70 5 C130 40 130 110 70 150Z" fill="#f2e3a8" stroke="#888"/><path d="M70 135 C30 105 30 50 70 22 C110 50 110 105 70 135Z" fill="#22223b"/><line x1="70" y1="10" x2="70" y2="150" stroke="#555"/><text x="70" y="165" text-anchor="middle" font-size="11">nach Belichtung + Iodprobe</text></g>
+    
+   </svg>
+   <div><p>Ein Blatt mit weißem Rand (z. B. Efeu oder Pelargonie) wird belichtet, entfärbt und mit Iod-Kaliumiodid-Lösung (Lugol) behandelt. Iod färbt Stärke blau-schwarz.</p>
+    <div class="aufgabe" style="margin:.4rem 0"><span class="anr">3</span><span class="op">Werte</span> das Ergebnis <span class="op">aus</span>. Welche Variable wurde hier „von Natur aus“ verändert?
+     <details class="loes"><summary>Lösung</summary><div>Nur die grünen, chlorophyllhaltigen Bereiche enthalten Stärke, ein Fotosyntheseprodukt. Variiert wurde das Vorhandensein von <b>Chlorophyll</b> (Chloroplasten). Licht, CO₂ und Wasser waren überall gleich. Folgerung: Fotosynthese findet nur in grünen Pflanzenteilen statt.</div></details></div>
+   </div>
+  </div>
+ </div>
+ <div class="kasten buch"><h4>📘 Buch S. 128–129</h4><p>„Laubblätter – Orte der Fotosynthese“ und „Bau der Chloroplasten“. <b>Übung</b> (wahlweise, mit Mikroskop): Material B Efeu, Aufg. 1 und 2, oder Material C Waldkiefer, Aufg. 1 und 2 (S. 129).</p></div>
+ <div class="kasten fall"><h4>📦 Fall Rheingrün, Teil 2</h4><p>In der Farm stehen die Salatpflanzen sehr eng. Ein Mitarbeiter schlägt vor, nur die obersten Blätter zu beleuchten, „die unteren machen eh nichts“. <span class="op">Nimm</span> mithilfe deines Wissens zum Blattaufbau <span class="op">Stellung</span>.</p></div>
+ <div class="quiz" data-quiz="q2"></div>
+ <div class="fertigbtn"><button class="btn sonne" data-fertig="t2">✓ Thema 2 abschließen (+20 ☀)</button><a class="btn leise" href="#schema-seite">🌀 Schema: Stufe 2</a><a class="btn leise" href="#t3">Weiter zu Thema 3 →</a></div>
+</section>
+
+<!-- ===================== THEMA 3 ===================== -->
+<section class="ansicht" id="t3">
+ <div class="tkopf" style="background:linear-gradient(135deg,#18a99a,#5fd1b5)">
+  <div class="nr">THEMA 3</div>
+  <h2>Tore zur Luft &amp; Blätter im Schatten</h2>
+  <p>Ein Blatt braucht CO₂ von außen, verliert dabei aber Wasser. Außerdem sieht ein Blatt aus der sonnigen Kronenspitze anders aus als eines aus dem Schatten. Zufall oder Angepasstheit?</p>
+  <span class="leit">Leitfrage: Wie sind Blätter an Gasaustausch und Lichtverhältnisse angepasst?</span>
+ </div>
+
+ <h3>A · Spaltöffnungen: der Kompromiss</h3>
+ <div class="sim" id="sim-stoma">
+  <h4><span class="tag">SIMULATION</span>Spaltöffnung in Aufsicht</h4>
+  <div class="zwei">
+   <svg viewBox="0 0 300 220" id="stoma-svg" aria-label="Spaltöffnung mit zwei Schließzellen">
+    <rect width="300" height="220" fill="#eaf6e2" rx="14"/>
+    <g stroke="#bcd8b0" stroke-width="2" fill="none"><path d="M0 60 Q60 40 120 55 M180 55 Q240 40 300 60 M0 160 Q60 180 120 165 M180 165 Q240 180 300 160 M60 0 L70 50 M240 0 L230 50 M60 220 L70 170 M240 220 L230 170"/></g>
+    <ellipse id="spalt" cx="150" cy="110" rx="12" ry="50" fill="#2b3a2e"/>
+    <path id="sz-l" d="" fill="#6fc06a" stroke="#2e7d32" stroke-width="3"/>
+    <path id="sz-r" d="" fill="#6fc06a" stroke="#2e7d32" stroke-width="3"/>
+    <g id="stoma-pfeile"></g>
+   </svg>
+   <div>
+    <div class="regler"><label for="st-licht">☀ Licht</label><input type="range" id="st-licht" min="0" max="100" value="70"><output id="st-licht-o">70 %</output></div>
+    <div class="regler"><label for="st-wasser">💧 Wasser</label><input type="range" id="st-wasser" min="0" max="100" value="80"><output id="st-wasser-o">80 %</output></div>
+    <p class="anzeige" id="stoma-text"></p>
+   </div>
+  </div>
+ </div>
+ <div class="aufgabe"><span class="anr">1</span><span class="op">Beschreibe</span> mithilfe der Simulation, wie Licht und Wasserversorgung die Spaltöffnung beeinflussen. <span class="op">Erläutere</span> den „Kompromiss“, den die Pflanze dabei eingehen muss.
+  <details class="tipp"><summary>Tipp</summary><div>Was gelangt durch den Spalt hinein und was hinaus? Was davon braucht die Fotosynthese, was ist ein Verlust?</div></details>
+  <details class="loes"><summary>Lösung</summary><div>Bei Licht und guter Wasserversorgung öffnen sich die Stomata: CO₂ diffundiert in die Interzellularen, gleichzeitig verdunstet Wasser (stomatäre Transpiration). Bei Wassermangel schließen sie sich auch bei Licht. Das schützt vor dem Austrocknen, aber CO₂ fehlt und die Fotosyntheserate sinkt (indirekter Einfluss des Wassers). Die Pflanze muss also zwischen <b>CO₂-Aufnahme</b> und <b>Wasserverlust</b> abwägen.</div></details>
+ </div>
+ <div class="kasten buch"><h4>📘 Buch S. 151–152</h4><p>„Umweltfaktor Wasser“, „Transpiration“, „Regulation der Stomata“. <b>Übung:</b> Material D „Stomatabewegungen“ (S. 152), Aufg. 1. <b>Experiment</b> (wenn Zeit ist): Abziehpräparat der Blattunterseite, z. B. von der Dreimasterblume oder der Zimmerpflanze im Fachraum (Material C, Aufg. 2). Wie viele Stomata zählst du im Sichtfeld?</p>
+  <details class="loes"><summary>Lösungsskizze D1</summary><div>Öffnen: Licht → Rezeptor → H⁺-Ionenpumpe (ATP-getrieben) pumpt H⁺ hinaus → Membranpotenzial → K⁺ strömt über spannungsabhängige Kanäle ein → Wasser folgt osmotisch über Aquaporine → Schließzellen schwellen an. Die unverdickte Rückwand dehnt sich, der Spalt öffnet sich. Schließen: Anionenkanäle öffnen (z. B. durch ABA bei Wassermangel) → K⁺ und Anionen strömen aus → Wasser strömt aus → Spalt schließt sich.</div></details>
+ </div>
+
+ <h3>B · Sonnenblatt und Schattenblatt</h3>
+ <div class="zwei">
+  <svg viewBox="0 0 420 210" role="img" aria-label="Querschnitt Sonnenblatt und Schattenblatt">
+   <text x="105" y="16" text-anchor="middle" font-weight="800" font-size="13" fill="#e0672f">☀ Sonnenblatt</text>
+   <text x="315" y="16" text-anchor="middle" font-weight="800" font-size="13" fill="#4a6cff">☁ Schattenblatt</text>
+   <g id="sonnenblatt" transform="translate(10,28)"></g>
+   <g id="schattenblatt" transform="translate(222,28)"></g>
+  </svg>
+  <div class="aufgabe" style="margin-top:0"><span class="anr">2</span><span class="op">Stelle</span> theoriegeleitet Hypothesen <span class="op">auf</span>: Wie unterscheiden sich Sonnen- und Schattenblätter einer Buche in Blattdicke, Blattfläche und Fotosyntheseleistung bei schwachem und starkem Licht? <span class="op">Begründe</span> jeweils mit dem Blattaufbau.
+   <details class="tipp"><summary>Tipp</summary><div>Viel Licht lohnt viele Chloroplasten in mehreren Schichten. Bei wenig Licht lohnt eher eine große Fläche und wenig „teures“ Gewebe, das selbst atmet.</div></details></div>
+ </div>
+ <div class="sim" id="sim-licht">
+  <h4><span class="tag">DATEN</span>Fotosyntheserate von Sonnen- und Schattenblättern</h4>
+  <svg viewBox="0 0 520 280" id="licht-svg" aria-label="Diagramm Nettofotosynthese gegen Lichtintensität"></svg>
+  <div class="regler"><label for="li-l">Lichtintensität</label><input type="range" id="li-l" min="0" max="1000" value="100" step="5"><output id="li-o">100</output></div>
+  <p class="anzeige" id="li-text"></p>
+  <p class="klein">Modellkurven (vereinfacht). Einheiten: Lichtintensität in µmol Photonen·m⁻²·s⁻¹, Nettofotosynthese in µmol CO₂·m⁻²·s⁻¹.</p>
+ </div>
+ <div class="aufgabe"><span class="anr">3</span><span class="op">Werte</span> das Diagramm <span class="op">aus</span>: Lies Lichtkompensationspunkt und Lichtsättigung beider Blatttypen ab und <span class="op">prüfe</span> deine Hypothesen aus Aufgabe 2.
+  <details class="sprache"><summary>💬 Formulierungshilfe: Diagramme auswerten</summary><div><ul><li>Das Diagramm zeigt die Abhängigkeit der … von der …</li><li>Mit zunehmender … steigt … zunächst stark/linear an, dann flacht die Kurve ab, bis sie bei … ein Plateau erreicht.</li><li>Der Lichtkompensationspunkt liegt beim Sonnenblatt bei etwa …, beim Schattenblatt bei …</li><li>Dies lässt sich damit erklären, dass …</li></ul></div></details>
+  <details class="loes"><summary>Lösung</summary><div>Das Schattenblatt hat einen niedrigeren Lichtkompensationspunkt (≈ 5 statt ≈ 26) und ist schon bei geringer Lichtintensität gesättigt. Bei schwachem Licht leistet es netto mehr als das Sonnenblatt, denn es hat weniger Gewebe, das atmet (geringe Atmungsrate), und eine große Fläche. Das Sonnenblatt erreicht bei Starklicht eine viel höhere maximale Rate: Es hat mehr Palisadenschichten und mehr Chloroplasten pro Fläche, ist dafür dicker und kleiner, mit dickerer Kutikula als Verdunstungsschutz. Beide Blatttypen sind an ihre Lichtverhältnisse angepasst. Es handelt sich um <b>Modifikationen</b> derselben Pflanze.</div></details>
+ </div>
+ <div class="kasten heft"><h4>✏️ Ins Heft</h4><p>Vergleichstabelle Sonnen-/Schattenblatt (Dicke, Palisadenschichten, Fläche, Kutikula, Lichtkompensationspunkt, Lichtsättigung, max. Fotosyntheserate) und ein Satz zur <b>Angepasstheit</b>: Struktur ↔ Funktion ↔ Standort.</p></div>
+ <div class="kasten buch"><h4>📘 Buch S. 154</h4><p>„Sonnen- und Schattenblätter“ lesen. Das Material H auf S. 155 hebst du dir für das <a href="#training">Klausurtraining A</a> auf.</p></div>
+ <div class="kasten fall"><h4>📦 Fall Rheingrün, Teil 3</h4><p>Die Farm will Strom sparen und das Licht dimmen. Welche Blatt-„Strategie“ wäre bei gedimmtem Licht von Vorteil? Und warum dürfen die Ventilatoren die Luft nicht zu trocken machen?</p></div>
+ <div class="quiz" data-quiz="q3"></div>
+ <div class="fertigbtn"><button class="btn sonne" data-fertig="t3">✓ Thema 3 abschließen (+20 ☀)</button><a class="btn leise" href="#t4">Weiter zu Thema 4 →</a></div>
+</section>
+
+<!-- ===================== THEMA 4 ===================== -->
+<section class="ansicht" id="t4">
+ <div class="tkopf" style="background:linear-gradient(135deg,#c58a00,#ffc93c)">
+  <div class="nr">THEMA 4</div>
+  <h2>Farbenjagd im Blatt</h2>
+  <p>Im Herbst werden Blätter gelb und orange. Werden diese Farben im Herbst neu gebildet, oder waren sie die ganze Zeit da?</p>
+  <span class="leit">Leitfrage: Welche Farbstoffe stecken in einem grünen Blatt?</span>
+ </div>
+ <div class="aufgabe"><span class="anr">1</span><span class="op">Stelle</span> eine Hypothese zur Herbstfärbung <span class="op">auf</span> und überlege, mit welchem Verfahren man sie prüfen könnte.</div>
+
+ <div class="kasten exp"><h4>🧪 Experiment: Dünnschichtchromatografie (DC) von Blattfarbstoffen</h4>
+  <div class="zwei">
+   <div><b>Versuch A: Blattfarbstofflösung herstellen</b>
+    <ol><li>Einige Blätter (z. B. Spinat, Brennnessel) klein schneiden, mit einer Spatelspitze Calciumcarbonat und etwas Quarzsand in den Mörser geben.</li>
+     <li>Mit ca. 10–20 mL Lösemittel (z. B. Aceton oder Ethanol, nach Vorgabe der Lehrkraft) gründlich zerreiben.</li>
+     <li>Durch einen Faltenfilter in ein Gefäß filtrieren. Die Lösung ist dunkelgrün.</li></ol>
+    <p class="klein">Quarzsand zerreibt die Zellwände, Calciumcarbonat neutralisiert Säuren aus der Vakuole und schützt so das Chlorophyll.</p></div>
+   <div><b>Versuch B: Chromatografie</b>
+    <ol><li>Auf der DC-Platte 2 cm über dem Rand mit Bleistift eine Startlinie ziehen.</li>
+     <li>Mit einer Kapillare den Extrakt als dünne Linie auftragen, trocknen lassen und mehrmals wiederholen, bis die Linie dunkelgrün ist.</li>
+     <li>Die Platte in die Trennkammer mit ca. 1 cm Laufmittel stellen (Startlinie über dem Laufmittel!) und den Deckel schließen.</li>
+     <li>Kurz vor dem oberen Rand herausnehmen, die Laufmittelfront sofort markieren und die Banden umranden (sie verblassen im Licht).</li></ol></div>
+  </div>
+  <p class="klein">⚠️ Laufmittel (z. B. Petrolether / Propan-2-ol / Wasser 100 : 10 : 0,25) und Aceton sind leicht entzündlich: Schutzbrille, kein offenes Feuer, Abzug bzw. gute Lüftung, Entsorgung nach Anweisung. Es gilt die Gefährdungsbeurteilung eurer Schule.</p>
+ </div>
+
+ <div class="sim" id="sim-dc">
+  <h4><span class="tag">VIRTUELLES LABOR</span>DC ohne Fachraum: Chromatogramm entwickeln und auswerten</h4>
+  <div class="zwei">
+   <canvas id="dc-canvas" width="300" height="420" aria-label="Virtuelle DC-Platte"></canvas>
+   <div>
+    <div class="steuer"><button class="btn klein" id="dc-start">▶ Laufmittel starten</button><button class="btn leise klein" id="dc-reset">↺ neu</button></div>
+    <p class="anzeige" id="dc-status">Die Platte steht in der Trennkammer. Starte das Laufmittel.</p>
+    <div id="dc-auswertung" style="display:none">
+     <p>Laufmittelfront: <b>10,0 cm</b> über der Startlinie. Miss die Banden am Lineal (Mitte der Bande) und berechne die R<sub>f</sub>-Werte.</p>
+     <div class="tw"><table id="dc-tab"><tr><th>Bande (Farbe)</th><th>Strecke (cm)</th><th>R<sub>f</sub></th><th></th></tr></table></div>
+     <button class="btn klein" id="dc-pruefen" style="margin-top:.5rem">Prüfen</button>
+     <p class="klein">Vergleichswerte (gleiches Laufmittel): Carotin 0,96 · Chlorophyll a 0,33 · Chlorophyll b 0,17 · Lutein (Xanthophyll) 0,09 · graue Bande: Chlorophyll-Abbauprodukt (Phäophytin)</p>
+    </div>
+   </div>
+  </div>
+ </div>
+
+ <div class="aufgabe"><span class="anr">2</span><span class="op">Berechne</span> die R<sub>f</sub>-Werte (im Labor oder virtuell) und <span class="op">identifiziere</span> die Pigmente. <span class="op">Erkläre</span> das Trennprinzip der DC.
+  <details class="tipp"><summary>Tipp 1</summary><div>R<sub>f</sub> = Laufstrecke des Stoffes ÷ Laufstrecke des Laufmittels (jeweils ab Startlinie)</div></details>
+  <details class="tipp"><summary>Tipp 2</summary><div>Die Kieselgelschicht ist polar, das Laufmittel überwiegend unpolar. Welches Pigment wird von der Platte stark festgehalten, und welches löst sich gut im Laufmittel?</div></details>
+  <details class="loes"><summary>Lösung</summary><div>Die Stoffe verteilen sich unterschiedlich zwischen der <b>stationären Phase</b> (Kieselgel, polar) und der <b>mobilen Phase</b> (Laufmittel, unpolar). Das sehr unpolare Carotin wird kaum an die Platte gebunden, löst sich gut im Laufmittel und wandert fast mit der Front (R<sub>f</sub> ≈ 0,96). Die polareren Chlorophylle und besonders Xanthophylle wie Lutein haften stärker und bleiben zurück. Jeder Stoff hat unter gleichen Bedingungen einen charakteristischen R<sub>f</sub>-Wert und lässt sich so identifizieren.</div></details>
+ </div>
+ <div class="kasten heft"><h4>✏️ Ins Heft: Chromatogramm + Prinzip</h4><p>Skizze des Chromatogramms mit Startlinie, Front, Banden und Namen. Formel R<sub>f</sub>. Ergebnis: Ein grünes Blatt enthält <b>Chlorophyll a</b> (blaugrün), <b>Chlorophyll b</b> (gelbgrün) und <b>Carotinoide</b>, nämlich Carotine (orange) und Xanthophylle (gelb). Die Hypothese zur Herbstfärbung kannst du jetzt prüfen: Im Herbst wird das Chlorophyll abgebaut, die Carotinoide waren schon vorher da und werden nun sichtbar.</p></div>
+ <div class="kasten buch"><h4>📘 Buch S. 130</h4><p>„Auftrennung von Blattfarbstoffen“ lesen. Material D (S. 131) ist Teil des <a href="#training">Klausurtrainings A</a>.</p></div>
+ <div class="kasten fall"><h4>📦 Fall Rheingrün, Teil 4</h4><p>Rheingrün verkauft auch roten Salat („Lollo Rosso“). Ein Kunde fragt, ob rote Blätter überhaupt Fotosynthese betreiben können. Plane eine Chromatografie, mit der du die Frage beantworten kannst. Hinweis: Der rote Farbstoff (Anthocyan) ist wasserlöslich und liegt in der Vakuole.</p>
+  <details class="loes"><summary>Lösungsidee</summary><div>Extrakt aus rotem Salat chromatografieren. Auch hier zeigen sich Chlorophyll a und b sowie Carotinoide. Das Chlorophyll wird in der Pflanze nur vom roten Anthocyan in der Vakuole überdeckt. Anthocyan wandert im unpolaren Laufmittel kaum (es bleibt am Start). Rote Blätter betreiben also Fotosynthese.</div></details></div>
+ <div class="quiz" data-quiz="q4"></div>
+ <div class="fertigbtn"><button class="btn sonne" data-fertig="t4">✓ Thema 4 abschließen (+20 ☀)</button><a class="btn leise" href="#t5">Weiter zu Thema 5 →</a></div>
+</section>
+
+<!-- ===================== THEMA 5 ===================== -->
+<section class="ansicht" id="t5">
+ <div class="tkopf" style="background:linear-gradient(135deg,#ff5fa2,#8a5cf6)">
+  <div class="nr">THEMA 5</div>
+  <h2>Warum leuchtet die Farm pink?</h2>
+  <p>Weißes Licht enthält alle Farben. Rheingrün nutzt aber nur rote und blaue LEDs, deshalb leuchtet die Halle pink. Spart die Farm damit nur Strom, oder steckt Biologie dahinter?</p>
+  <span class="leit">Leitfrage: Welche Funktionen haben die Fotosynthesepigmente?</span>
+ </div>
+ <div class="aufgabe"><span class="anr">1</span>Blätter sehen grün aus. <span class="op">Leite</span> daraus <span class="op">ab</span>, welches Licht Chlorophyll vermutlich wenig nutzt, und <span class="op">formuliere</span> eine Hypothese zur pinken Beleuchtung.</div>
+
+ <div class="sim" id="sim-spektrum">
+  <h4><span class="tag">SIMULATION</span>Spektrum-Labor</h4>
+  <svg viewBox="0 0 560 300" id="spek-svg" aria-label="Absorptions- und Wirkungsspektrum"></svg>
+  <div class="steuer">
+   <button class="toggle an" data-k="cha">Chlorophyll a</button><button class="toggle an" data-k="chb">Chlorophyll b</button><button class="toggle" data-k="car">Carotinoide</button><button class="toggle" data-k="wirk">Wirkungsspektrum</button>
+  </div>
+  <div class="steuer"><span class="klein"><b>Lichtquelle überlagern:</b></span>
+   <button class="toggle" data-l="pink">Rheingrün-LEDs (pink)</button><button class="toggle" data-l="gruen">grüne LED</button><button class="toggle" data-l="weiss">Weißlicht</button>
+  </div>
+  <p class="anzeige" id="spek-text">Schalte die Kurven ein und aus.</p>
+ </div>
+
+ <div class="sim" id="sim-engelmann">
+  <h4><span class="tag">SIMULATION</span>Der Engelmann-Versuch (1882)</h4>
+  <p class="klein">Theodor Wilhelm Engelmann beleuchtete eine Fadenalge (<i>Spirogyra</i>) mit Licht, das ein Prisma in Spektralfarben zerlegt hatte. Im Wasser schwammen aerobe Bakterien, die sich dort sammeln, wo viel Sauerstoff ist.</p>
+  <canvas id="eng-canvas" width="640" height="230" aria-label="Fadenalge mit Bakterien im Spektrum"></canvas>
+  <div class="steuer"><button class="toggle an" data-e="prisma">🌈 Prisma-Licht</button><button class="toggle" data-e="weiss">⚪ Weißlicht</button><button class="toggle" data-e="dunkel">⚫ Dunkel</button><button class="btn leise klein" id="eng-neu">↺ Bakterien neu verteilen</button></div>
+ </div>
+ <div class="aufgabe"><span class="anr">2</span><span class="op">Beschreibe</span> die Verteilung der Bakterien bei Prisma-Licht und <span class="op">erkläre</span> sie. <span class="op">Begründe</span>, warum Engelmann auch einen Ansatz mit Weißlicht braucht.
+  <details class="tipp"><summary>Tipp</summary><div>Viele Bakterien = viel O₂ = hohe Fotosyntheserate. Die Bakterien dienen also als „Messgerät“.</div></details>
+  <details class="loes"><summary>Lösung</summary><div>Die Bakterien sammeln sich vor allem im <b>blauen/violetten</b> (≈ 430–450 nm) und im <b>roten</b> Bereich (≈ 660–680 nm), im grünen Bereich kaum. Dort setzen die Algenzellen am meisten O₂ frei, die Fotosyntheserate ist also bei Blau- und Rotlicht am höchsten. Der Weißlicht-Ansatz ist die <b>Kontrolle</b>: Die Bakterien verteilen sich dann gleichmäßig. Ihre Ansammlung liegt also an der Wellenlänge und nicht an einer Eigenschaft bestimmter Algenabschnitte.</div></details>
+ </div>
+ <div class="aufgabe"><span class="anr">3</span><span class="op">Vergleiche</span> im Spektrum-Labor das Wirkungsspektrum mit den Absorptionsspektren. <span class="op">Erkläre</span>, warum das Wirkungsspektrum zwischen 450 und 500 nm höher liegt, als es Chlorophyll a allein erwarten ließe.
+  <details class="loes"><summary>Lösung</summary><div>Die Maxima des Wirkungsspektrums stimmen mit den Absorptionsmaxima der Chlorophylle überein. Chlorophylle sind die zentralen Fotosynthesepigmente. Zwischen 450 und 500 nm absorbieren zusätzlich Chlorophyll b und die <b>Carotinoide</b>. Sie geben die aufgenommene Energie an Chlorophyll a weiter (akzessorische Pigmente) und erweitern so das nutzbare Spektrum. Grünes Licht (500–600 nm) wird kaum absorbiert, sondern reflektiert oder durchgelassen. Deshalb sehen Blätter grün aus.</div></details>
+ </div>
+ <div class="kasten heft"><h4>✏️ Ins Heft: Absorptions- vs. Wirkungsspektrum</h4>
+  <ul><li><b>Absorptionsspektrum:</b> Lichtabsorption eines Pigments in Abhängigkeit von der Wellenlänge. Es wird im Fotometer an einer Pigmentlösung gemessen.</li>
+   <li><b>Wirkungsspektrum:</b> Fotosyntheserate in Abhängigkeit von der Wellenlänge, gemessen an der lebenden Pflanze (z. B. über O₂-Freisetzung).</li>
+   <li>Die Übereinstimmung beider Spektren zeigt, dass die Chlorophylle (unterstützt von Carotinoiden) das Licht für die Fotosynthese absorbieren.</li>
+   <li>Die Pigmente sitzen in der <b>Thylakoidmembran</b> des Chloroplasten.</li></ul></div>
+ <div class="kasten buch"><h4>📘 Buch S. 132–134</h4><p>„Blattfarbstoffe absorbieren Licht“ und „Wirkungsspektrum“. Material A „Lichtabsorption durch verschiedene Algenarten“ (S. 134) ist Teil des <a href="#training">Klausurtrainings A</a>.</p></div>
+ <div class="kasten fall"><h4>📦 Fall Rheingrün, Teil 5: Auflösung!</h4><p>Erkläre den Gründerinnen in maximal fünf Sätzen, warum ihre Halle pink leuchtet und warum das energetisch sinnvoll ist. Nutze das Spektrum-Labor (Overlay „Rheingrün-LEDs“ und „grüne LED“).</p>
+  <details class="loes"><summary>Musterantwort</summary><div>Pink entsteht aus roten und blauen LEDs. Genau diese Wellenlängen absorbieren die Chlorophylle besonders stark, dort ist auch das Wirkungsspektrum maximal. Grünes Licht würde größtenteils reflektiert und wäre damit „verschwendeter“ Strom. Die LEDs erzeugen also fast nur Licht, das die Pflanzen nutzen. Hinweis: Viele Farmen ergänzen inzwischen etwas Grün- oder Weißlicht, weil grünes Licht tiefer ins Blattinnere und in untere Blattschichten dringt und Menschen die Pflanzen so besser beurteilen können.</div></details></div>
+ <div class="kasten ha"><h4>📝 Zwischenstopp: Übungsklausur A</h4><p>Blattaufbau, Pigmente und Spektren sind jetzt komplett. Teste dich mit der <a href="#training">Übungsklausur A</a> (90 Minuten, Buchmaterial).</p></div>
+ <div class="quiz" data-quiz="q5"></div>
+ <div class="fertigbtn"><button class="btn sonne" data-fertig="t5">✓ Thema 5 abschließen (+20 ☀)</button><a class="btn leise" href="#schema-seite">🌀 Schema: Stufe 3</a><a class="btn leise" href="#t6">Weiter zu Thema 6 →</a></div>
+</section>
+
+<!-- ===================== THEMA 6 ===================== -->
+<section class="ansicht" id="t6">
+ <div class="tkopf" style="background:linear-gradient(135deg,#4a6cff,#6fb3ff)">
+  <div class="nr">THEMA 6</div>
+  <h2>Zwei Teams in der Fabrik</h2>
+  <p>Licht hinein, Zucker heraus, so einfach sah es bisher aus. Forschende fanden aber Hinweise, dass in der Fabrik zwei Abteilungen arbeiten, die ganz unterschiedlich auf Licht und Temperatur reagieren.</p>
+  <span class="leit">Leitfrage: Ist die Fotosynthese eine einzige Reaktion?</span>
+ </div>
+ <div class="kasten buch"><h4>📘 Buch S. 137, Material D: Blackman-Versuche</h4>
+  <p>Frederick Frost Blackman maß 1905 die Fotosyntheserate bei Stark- und Schwachlicht in Abhängigkeit von der Temperatur. Bearbeite <b>Aufgaben 1 und 2</b>.</p>
+  <details class="tipp"><summary>Tipp 1</summary><div>Bei Schwachlicht bleibt die Rate fast gleich, egal ob 5 °C oder 30 °C. Was bremst hier, Licht oder Temperatur?</div></details>
+  <details class="tipp"><summary>Tipp 2</summary><div>Enzymreaktionen werden mit steigender Temperatur schneller (RGT-Regel) und brechen oberhalb des Optimums ein (Denaturierung). Rein fotochemische Reaktionen hängen kaum von der Temperatur ab.</div></details>
+  <details class="loes"><summary>Lösungsskizze</summary><div><b>1:</b> Bei Starklicht steigt die Rate mit der Temperatur bis ca. 30–33 °C stark an und fällt danach steil ab. Bei Schwachlicht ist sie niedrig und fast temperaturunabhängig. <b>2:</b> Bei Schwachlicht begrenzt ein <b>lichtabhängiger, temperaturunabhängiger</b> Teilprozess die Rate (fotochemisch, enzymunabhängig). Bei Starklicht liefert dieser Teil genug, jetzt begrenzt ein <b>temperaturabhängiger</b> Teil. Sein Optimum und der Abfall durch Denaturierung zeigen, dass er enzymatisch ist. Also besteht die Fotosynthese aus mindestens zwei Teilreaktionen.</div></details>
+ </div>
+ <div class="kasten buch"><h4>📘 Buch S. 139, Material A: Hill-Reaktion</h4>
+  <p>Isolierte Chloroplasten in CO₂-freiem Wasser mit dem künstlichen Elektronenakzeptor DCPIP (blau oxidiert, farblos reduziert). Bearbeite <b>Aufgaben 1 und 2</b>.</p>
+  <details class="loes"><summary>Lösungsskizze</summary><div><b>1:</b> Nur im belichteten Ansatz mit DCPIP (2) entfärbt sich die blaue Lösung, sie wird grün. Abgedunkelt (1) bleibt sie blau, ohne DCPIP (3) bleibt sie grün. <b>2:</b> Es gab kein CO₂, trotzdem wurde O₂ frei. Also stammt der Sauerstoff aus dem <b>Wasser</b>, und O₂ entsteht ohne Glucosebildung. Die Entfärbung zeigt, dass DCPIP Elektronen aufnimmt: Elektronen werden vom Wasser (Donator) auf einen Akzeptor übertragen. Das geschieht nur bei Licht, also ist für die Übertragung Energie nötig.</div></details>
+ </div>
+
+ <div class="kasten heft"><h4>✏️ Ins Heft: Primär- und Sekundärreaktionen im Überblick</h4>
+  <div class="tw"><table>
+   <tr><th></th><th>Primärreaktionen (lichtabhängig)</th><th>Sekundärreaktionen (lichtunabhängig)</th></tr>
+   <tr><td>Ort</td><td>Thylakoidmembran</td><td>Stroma</td></tr>
+   <tr><td>Was passiert?</td><td>Lichtenergie → chemische Energie; Fotolyse des Wassers: O₂ wird frei</td><td>CO₂ wird mithilfe von ATP und NADPH + H⁺ zu Glucose reduziert</td></tr>
+   <tr><td>Produkte für das andere Team</td><td>ATP, NADPH + H⁺</td><td>ADP + P, NADP⁺</td></tr>
+   <tr><td>Temperatur</td><td>kaum abhängig (fotochemisch)</td><td>abhängig (Enzyme)</td></tr>
+  </table></div>
+  <p>Die „Dunkelreaktion“ läuft <b>nicht</b> im Dunkeln ab, sondern hängt nur nicht <i>direkt</i> vom Licht ab. Sie braucht ständig ATP und NADPH aus der Lichtreaktion. Deshalb spricht man besser von lichtunabhängigen bzw. Sekundärreaktionen.</p>
+  <p>Jetzt ist auch die Gleichung klar: <b>12 H₂O</b> liefern bei der Fotolyse die Elektronen und den Sauerstoff (6 O₂). Im Calvin-Zyklus entstehen <b>6 H₂O</b> neu.</p>
+ </div>
+
+ <div class="sim" id="sim-sort">
+  <h4><span class="tag">SORTIERSPIEL</span>Primär oder Sekundär?</h4>
+  <div id="sort-liste"></div>
+  <p class="anzeige" id="sort-erg">Ordne alle Kärtchen zu.</p>
+ </div>
+ <div class="kasten fall"><h4>📦 Fall Rheingrün, Teil 6</h4><p>Ein Mitarbeiter will die LEDs nachts ausschalten und dafür die Halle nachts heizen, „weil die Dunkelreaktion ja nachts läuft“. <span class="op">Beurteile</span> diesen Vorschlag.</p>
+  <details class="loes"><summary>Lösung</summary><div>Der Vorschlag beruht auf einer Fehlvorstellung. Ohne Licht entstehen kein ATP und kein NADPH, und die Sekundärreaktionen kommen nach Sekunden zum Erliegen. Heizen im Dunkeln steigert nur die Zellatmung, die Pflanzen verlieren also Biomasse. Sinnvoll wäre eine passende Temperatur <b>während</b> der Beleuchtung.</div></details></div>
+ <div class="quiz" data-quiz="q6"></div>
+ <div class="fertigbtn"><button class="btn sonne" data-fertig="t6">✓ Thema 6 abschließen (+20 ☀)</button><a class="btn leise" href="#schema-seite">🌀 Schema: Stufe 4</a><a class="btn leise" href="#t7">Weiter zu Thema 7 →</a></div>
+</section>
+
+<!-- ===================== THEMA 7 ===================== -->
+<section class="ansicht" id="t7">
+ <div class="tkopf" style="background:linear-gradient(135deg,#8a5cf6,#c08bff)">
+  <div class="nr">THEMA 7</div>
+  <h2>Aus Licht werden ATP und NADPH</h2>
+  <p>Erinnerst du dich an die Atmungskette? Dort trieb ein Protonengefälle eine molekulare Turbine an. Die Chloroplasten nutzen dasselbe Prinzip, aber ihre Energiequelle ist das Licht.</p>
+  <span class="leit">Leitfrage: Wie wird Lichtenergie in chemische Energie umgewandelt?</span>
+ </div>
+ <div class="kasten denk"><h4>🔁 Rückgriff Zellatmung</h4><p>Notiere aus dem Gedächtnis: Wie entsteht in der Atmungskette ATP? Stichworte: Elektronentransport, Protonen, Membran, ATP-Synthase. Zum Nachschauen: <a href="https://patrickha123.github.io/zellatmung/zellatmung.html" target="_blank" rel="noopener">Reihe „Keine Power ohne Nahrung“</a>.</p></div>
+
+ <div class="sim" id="sim-thyla">
+  <h4><span class="tag">ANIMATION</span>Die Thylakoidmembran Schritt für Schritt</h4>
+  <svg viewBox="0 0 700 330" id="thyla-svg" role="img" aria-label="Schema der lichtabhängigen Reaktionen an der Thylakoidmembran"></svg>
+  <div class="steuer"><button class="btn leise klein" id="th-zur">◀ zurück</button><button class="btn klein" id="th-vor">weiter ▶</button><span class="klein" id="th-nr">Schritt 0 / 5</span></div>
+  <p class="anzeige" id="th-text">Starte mit „weiter“.</p>
+ </div>
+ <div class="aufgabe"><span class="anr">1</span><span class="op">Beschreibe</span> die lichtabhängigen Reaktionen in fünf Schritten als Fließdiagramm im Heft. Verwende die Begriffe: Fotosystem II, Fotosystem I, Fotolyse, Elektronentransportkette, Protonengradient, ATP-Synthase, NADP⁺.</div>
+ <div class="aufgabe"><span class="anr">2</span><span class="op">Vergleiche</span> die ATP-Bildung in Chloroplast und Mitochondrium in einer Tabelle (Membran, Energiequelle, Elektronenspender, Elektronenempfänger, Richtung des Protonenstroms).
+  <details class="loes"><summary>Lösung</summary><div><div class="tw"><table>
+   <tr><th></th><th>Chloroplast</th><th>Mitochondrium</th></tr>
+   <tr><td>Membran</td><td>Thylakoidmembran</td><td>innere Mitochondrienmembran</td></tr>
+   <tr><td>Energiequelle</td><td>Licht</td><td>energiereiche Elektronen aus NADH/FADH₂ (aus dem Glucoseabbau)</td></tr>
+   <tr><td>Elektronenspender</td><td>Wasser (Fotolyse)</td><td>NADH + H⁺, FADH₂</td></tr>
+   <tr><td>Elektronenempfänger</td><td>NADP⁺ → NADPH + H⁺</td><td>O₂ → H₂O</td></tr>
+   <tr><td>Protonen werden gepumpt …</td><td>vom Stroma in den Thylakoidinnenraum; Rückfluss ins Stroma durch ATP-Synthase</td><td>von der Matrix in den Intermembranraum; Rückfluss in die Matrix durch ATP-Synthase</td></tr>
+   <tr><td>Gemeinsam</td><td colspan="2">chemiosmotische ATP-Bildung: Elektronentransport → Protonengradient → ATP-Synthase</td></tr>
+  </table></div></div></details>
+ </div>
+ <div class="kasten buch"><h4>📘 Buch S. 138 und 140–141, Material C: Versuch zur ATP-Bildung (Jagendorf)</h4>
+  <p>Isolierte Thylakoide werden in eine Lösung mit pH 4 und danach in eine Lösung mit pH 8 mit ADP und Phosphat gebracht, <b>im Dunkeln</b>. Bearbeite <b>Aufgaben 1 und 2</b>.</p>
+  <details class="tipp"><summary>Tipp</summary><div>Nach dem Umsetzen ist es innen sauer (pH 4), außen basisch (pH 8). Wohin „wollen“ die Protonen, und durch welches Enzym können sie fließen?</div></details>
+  <details class="loes"><summary>Lösungsskizze</summary><div><b>1:</b> Direkt nach dem Umsetzen steigt die ATP-Syntheserate steil auf ein Maximum und fällt dann auf null. Gleichzeitig steigt der pH-Wert im Thylakoidinnenraum (von ca. 4), und der pH-Wert der Lösung sinkt (von ca. 8), bis beide gleich sind. <b>2:</b> Die Thylakoide haben sich im sauren Medium mit H⁺ gefüllt. Im basischen Medium besteht ein Protonengradient. Die H⁺ fließen durch die ATP-Synthase ins Außenmedium, und dabei entsteht ATP, auch ohne Licht. Ist der Gradient abgebaut, stoppt die ATP-Synthese. Damit ist belegt: Der Protonengradient selbst treibt die ATP-Bildung an (chemiosmotische Hypothese nach Mitchell). Licht wird normalerweise gebraucht, um diesen Gradienten aufzubauen.</div></details>
+ </div>
+ <div class="kasten heft"><h4>✏️ Ins Heft: Kernaussagen Lichtreaktion</h4>
+  <ul><li>Licht regt Chlorophyll in den Fotosystemen an, und es gibt energiereiche Elektronen ab.</li>
+   <li><b>Fotolyse:</b> 2 H₂O → O₂ + 4 H⁺ + 4 e⁻. Das Wasser ersetzt die abgegebenen Elektronen.</li>
+   <li>Die Elektronen wandern über eine Elektronentransportkette und werden schließlich auf <b>NADP⁺</b> übertragen: NADP⁺ + 2 e⁻ + 2 H⁺ → NADPH + H⁺.</li>
+   <li>Dabei werden H⁺ in den Thylakoidinnenraum gepumpt (pH ≈ 5, Stroma pH ≈ 8). Der Rückfluss durch die <b>ATP-Synthase</b> liefert ATP (Fotophosphorylierung).</li>
+   <li>Energetisch: Lichtenergie → chemische Energie in ATP und NADPH + H⁺</li></ul></div>
+ <div class="kasten ki"><h4>🤖 KI-Check</h4><p>Ein Chatbot antwortet auf „Erkläre die Lichtreaktion kurz“: <i>„In der Lichtreaktion spaltet das Licht CO₂, dabei entsteht der Sauerstoff. Die Lichtenergie wird direkt in Glucose gespeichert. ATP entsteht, weil Licht auf die ATP-Synthase trifft und sie antreibt.“</i></p>
+  <p><span class="op">Prüfe</span> die Antwort. Finde drei Fehler und korrigiere sie. Was folgt daraus für deinen Umgang mit KI-Antworten beim Lernen?</p>
+  <details class="loes"><summary>Lösung</summary><div>(1) Gespalten wird Wasser, nicht CO₂, und der O₂ stammt aus dem Wasser. (2) In der Lichtreaktion entsteht keine Glucose. Die Energie wird zunächst in ATP und NADPH + H⁺ gespeichert, Glucose entsteht erst im Calvin-Zyklus. (3) Die ATP-Synthase wird nicht von Licht angetrieben, sondern vom Protonengradienten. Fazit: KI-Texte klingen flüssig, können aber fachlich falsch sein. Prüfe sie immer an verlässlichen Quellen wie Buch, Unterricht oder Fachliteratur.</div></details></div>
+ <div class="kasten ha"><h4>🎬 Optionale Hausaufgabe: Stop-Motion-Film „Primärreaktion“</h4>
+  <p>Erstellt in Zweier- oder Dreiergruppen einen Stop-Motion-Film (1–2 Minuten, z. B. mit Knete, Papierschnipseln und einer Stop-Motion-App), der die lichtabhängigen Reaktionen erklärt.</p>
+  <p><b>Kriterien:</b> ① fachlich korrekt und vollständig (Fotolyse, Elektronentransport, NADPH, Protonengradient, ATP-Synthase) ② anschaulich und verständlich aufbereitet ③ technisch sauber (flüssige Bilder, gut hörbarer Ton bzw. lesbarer Text) ④ Fachsprache korrekt ⑤ kreative Umsetzung</p></div>
+ <div class="quiz" data-quiz="q7"></div>
+ <div class="fertigbtn"><button class="btn sonne" data-fertig="t7">✓ Thema 7 abschließen (+20 ☀)</button><a class="btn leise" href="#schema-seite">🌀 Schema: Stufe 5</a><a class="btn leise" href="#t8">Weiter zu Thema 8 →</a></div>
+</section>
+
+<!-- ===================== THEMA 8 ===================== -->
+<section class="ansicht" id="t8">
+ <div class="tkopf" style="background:linear-gradient(135deg,#e0672f,#ffb067)">
+  <div class="nr">THEMA 8</div>
+  <h2>Das Kohlenstoff-Karussell</h2>
+  <p>ATP und NADPH sind fertig, jetzt muss daraus Zucker werden. Melvin Calvin verfolgte dafür in den 1950er-Jahren radioaktiv markierte Kohlenstoffatome auf ihrem Weg durch die Alge und entdeckte dabei einen Kreisprozess.</p>
+  <span class="leit">Leitfrage: Wie wird aus CO₂ Glucose?</span>
+ </div>
+ <div class="kasten denk"><h4>🕰️ Historischer Kontext: Calvins „Lollipop“</h4><p>Calvin ließ Grünalgen in einem flachen Glasgefäß (wegen seiner Form „Lollipop“ genannt) Fotosynthese mit radioaktiv markiertem <sup>14</sup>CO₂ betreiben. Nach wenigen Sekunden tötete er sie in heißem Alkohol ab und trennte die Inhaltsstoffe durch Chromatografie. Nach 3 Sekunden fand er die Markierung nur in <b>3-Phosphoglycerat (PGS)</b>, nach 30 Sekunden in vielen weiteren Stoffen. So rekonstruierte er Schritt für Schritt den Weg des Kohlenstoffs (Buch S. 144–145). Für diese Arbeit bekam er 1961 den Nobelpreis.</p></div>
+
+ <div class="extern" data-typ="video" data-src="https://www.youtube-nocookie.com/embed/Rn1IYhE9m2Y" data-quelle="Video: „Lichtunabhängige Reaktion / Calvin-Zyklus [Fotosynthese 2/2]“, YouTube">
+  <p>🎬 <b>Erklärvideo zum Calvin-Zyklus</b> (Oberstufe, YouTube)</p></div>
+
+ <div class="sim" id="sim-calvin">
+  <h4><span class="tag">INTERAKTIV</span>Calvin-Zyklus: Tippe auf die drei Phasen</h4>
+  <div class="zwei">
+   <svg viewBox="0 0 420 380" id="calvin-svg" role="img" aria-label="Calvin-Zyklus mit drei Phasen"></svg>
+   <div><p class="anzeige" id="calvin-text">Tippe auf eine Phase im Kreis.</p>
+    <h4 style="margin-top:1rem">🧮 Kohlenstoff-Bilanz für <u>ein</u> Glucosemolekül</h4>
+    <div id="calvin-bilanz"></div>
+    <button class="btn klein" id="calvin-pruefen">Prüfen</button> <span id="calvin-erg" class="klein"></span>
+   </div>
+  </div>
+ </div>
+ <div class="aufgabe"><span class="anr">1</span><span class="op">Erläutere</span> die drei Phasen des Calvin-Zyklus. Gehe dabei auf die Rolle der Rubisco und auf den Verbrauch von ATP und NADPH + H⁺ ein.
+  <details class="sprache"><summary>💬 Formulierungshilfe</summary><div>In der Phase der Fixierung wird … an … gebunden; dabei entstehen … Diese Reaktion wird von dem Enzym … katalysiert. Anschließend wird … unter Verbrauch von … zu … reduziert. Damit der Zyklus weiterlaufen kann, muss …</div></details>
+  <details class="loes"><summary>Lösung</summary><div><b>Fixierung:</b> Das Enzym Rubisco bindet CO₂ an den C₅-Akzeptor Ribulose-1,5-bisphosphat (RuBP). Das instabile C₆-Produkt zerfällt sofort in zwei Moleküle 3-Phosphoglycerat (PGS, C₃). <b>Reduktion:</b> PGS wird unter Verbrauch von ATP und NADPH + H⁺ zu Glycerinaldehyd-3-phosphat (PGA) reduziert. Hier wird die chemische Energie aus der Lichtreaktion in den Zucker übertragen. Ein Teil des PGA (2 von 12) verlässt den Zyklus und bildet Glucose. <b>Regeneration:</b> Die übrigen PGA (10 von 12) werden unter ATP-Verbrauch zu RuBP umgebaut. So steht der Akzeptor wieder bereit (<b>Recyclingprinzip</b> zyklischer Prozesse). Bilanz für 1 Glucose: 6 CO₂, 18 ATP, 12 NADPH + H⁺.</div></details>
+ </div>
+ <div class="aufgabe"><span class="anr">2</span>Rubisco gilt als das häufigste Protein der Erde, arbeitet aber sehr langsam. <span class="op">Erkläre</span>, warum Pflanzen davon so viel bilden, und was passieren würde, wenn die Regeneration blockiert wäre.
+  <details class="loes"><summary>Lösung</summary><div>Jedes CO₂ muss einzeln von Rubisco fixiert werden. Weil das Enzym nur wenige Reaktionen pro Sekunde schafft, braucht die Pflanze sehr viele Enzymmoleküle, um genug CO₂ zu fixieren. Wäre die Regeneration blockiert, würde RuBP aufgebraucht. Die Fixierung käme zum Erliegen, auch wenn genug CO₂, ATP und NADPH da wären.</div></details>
+ </div>
+ <div class="kasten heft"><h4>✏️ Ins Heft: Calvin-Zyklus</h4><p>Kreis mit drei Phasen, Ein- und Ausgängen (CO₂, ATP, NADPH + H⁺ hinein; ADP + P, NADP⁺, Glucose hinaus) und der Bilanz: 6 CO₂ + 18 ATP + 12 NADPH + 12 H⁺ → C₆H₁₂O₆ + 18 ADP + 18 P + 12 NADP⁺ + 6 H₂O. Ort: <b>Stroma</b>.</p></div>
+ <div class="kasten buch"><h4>📘 Buch S. 144–146</h4><p>„Sekundärreaktionen der Fotosynthese“ und „Calvin-Zyklus“ lesen und mit deiner Heftskizze vergleichen. Material A auf S. 145 hebst du dir für das <a href="#training">Klausurtraining B</a> auf.</p></div>
+ <div class="kasten fall"><h4>📦 Fall Rheingrün, Teil 7</h4><p>Gewächshäuser leiten oft zusätzliches CO₂ ein („CO₂-Düngung“), häufig auf etwa 800–1000 ppm statt rund 420 ppm in der Außenluft. <span class="op">Erkläre</span>, welcher Schritt des Calvin-Zyklus davon direkt profitiert.</p>
+  <details class="loes"><summary>Lösung</summary><div>Die Fixierung durch die Rubisco: Mehr Substrat CO₂ bedeutet eine höhere Reaktionsgeschwindigkeit des Enzyms, bis zur Sättigung. Voraussetzung ist, dass genug Licht vorhanden ist, damit genug ATP und NADPH für Reduktion und Regeneration bereitstehen.</div></details></div>
+ <div class="quiz" data-quiz="q8"></div>
+ <div class="fertigbtn"><button class="btn sonne" data-fertig="t8">✓ Thema 8 abschließen (+20 ☀)</button><a class="btn leise" href="#schema-seite">🌀 Schema: Stufe 6</a><a class="btn leise" href="#t9">Weiter zu Thema 9 →</a></div>
+</section>
+
+<!-- ===================== THEMA 9 ===================== -->
+<section class="ansicht" id="t9">
+ <div class="tkopf" style="background:linear-gradient(135deg,#145a36,#2e9e5b)">
+  <div class="nr">THEMA 9</div>
+  <h2>Alles hängt zusammen</h2>
+  <p>Daniel Arnon zerlegte 1954 Chloroplasten in ihre Einzelteile, also Thylakoide und Stroma, und prüfte, was jedes Teil allein kann. Jetzt bist du im Labor.</p>
+  <span class="leit">Leitfrage: Wie wirken Primär- und Sekundärreaktionen stofflich und energetisch zusammen?</span>
+ </div>
+ <div class="sim" id="sim-arnon">
+  <h4><span class="tag">VIRTUELLES LABOR</span>Das Arnon-Labor</h4>
+  <p class="klein">1) Ansatz zusammenstellen → 2) Vorhersage ankreuzen → 3) Ergebnis anzeigen. Wasser ist immer enthalten.</p>
+  <div class="zwei">
+   <div>
+    <b>Fraktion</b><div class="steuer" id="ar-frak"><button class="toggle an" data-f="thyl">Thylakoide</button><button class="toggle" data-f="strom">Stroma</button><button class="toggle" data-f="beide">ganzer Chloroplast</button></div>
+    <b>Bedingungen &amp; Zusätze</b><div class="steuer" id="ar-zus"><button class="toggle" data-z="licht">💡 Licht</button><button class="toggle" data-z="co2">CO₂</button><button class="toggle" data-z="adp">ADP + P</button><button class="toggle" data-z="nadp">NADP⁺</button><button class="toggle" data-z="atp">ATP</button><button class="toggle" data-z="nadph">NADPH + H⁺</button></div>
+   </div>
+   <div>
+    <b>Deine Vorhersage: Was entsteht?</b><div class="steuer" id="ar-vor"><button class="toggle" data-p="o2">O₂</button><button class="toggle" data-p="atp">ATP</button><button class="toggle" data-p="nadph">NADPH + H⁺</button><button class="toggle" data-p="glc">Glucose</button><button class="toggle" data-p="nix">nichts davon</button></div>
+    <button class="btn klein" id="ar-los">🔬 Ergebnis anzeigen</button>
+    <p class="anzeige" id="ar-erg" style="margin-top:.6rem">Noch kein Ansatz getestet.</p>
+   </div>
+  </div>
+ </div>
+ <div class="aufgabe"><span class="anr">1</span><span class="op">Plane</span> im Arnon-Labor drei Ansätze, mit denen du zeigen kannst, dass (a) die Thylakoide die Lichtreaktion ausführen, (b) das Stroma auch im Dunkeln Glucose bilden kann, wenn es ATP und NADPH bekommt, und (c) ohne NADP⁺ auch kein O₂ entsteht. <span class="op">Begründe</span> die Ergebnisse.
+  <details class="loes"><summary>Lösung</summary><div>(a) Thylakoide + Licht + ADP + P + NADP⁺ → O₂, ATP, NADPH. (b) Stroma + CO₂ + ATP + NADPH, ohne Licht → Glucose: Die Sekundärreaktionen brauchen kein Licht, sondern nur die Produkte der Lichtreaktion. (c) Thylakoide + Licht ohne NADP⁺ → kein O₂: Ohne Elektronenakzeptor stauen sich die Elektronen, die Fotolyse kommt zum Erliegen. Die beiden Teilreaktionen sind über ATP/ADP und NADPH/NADP⁺ <b>wechselseitig</b> gekoppelt.</div></details>
+ </div>
+ <div class="kasten buch"><h4>📘 Buch S. 147, Material C: Versuche von Arnon</h4><p>Bearbeite <b>Aufgaben 1 und 2</b> und vergleiche mit deinen Laborergebnissen.</p>
+  <details class="loes"><summary>Lösungsskizze</summary><div><b>1:</b> a und b: Belichtete Thylakoide bilden ATP, O₂ und NADPH + H⁺ (Fotolyse, Elektronentransport, ATP-Synthese), CO₂ wird dafür nicht gebraucht (b). c und d: Ohne Licht entsteht nichts, die Reaktionen sind lichtabhängig. <b>2:</b> a: nichts, denn das Stroma kann ohne ATP und NADPH kein CO₂ reduzieren, Licht nützt ohne Thylakoide nichts. b: Glucose (sowie ADP + P, NADP⁺). c: Glucose, auch im Dunkeln. d: nichts, denn es fehlt CO₂ als Kohlenstoffquelle.</div></details></div>
+
+ <div class="sim" id="sim-puzzle">
+  <h4><span class="tag">PUZZLE</span>Baue das Gesamtschema</h4>
+  <p class="klein">Tippe erst auf ein Kärtchen und dann auf das passende Feld im Schema.</p>
+  <div id="puz-karten"></div>
+  <svg viewBox="0 0 700 380" id="puz-svg" aria-label="Lückenschema der Fotosynthese"></svg>
+  <p class="anzeige" id="puz-erg">0 / 9 richtig</p>
+ </div>
+
+ <h3>⚡ Energie im Überblick und das Teamwork mit den Mitochondrien</h3>
+ <div class="zwei">
+  <svg viewBox="0 0 420 240" role="img" aria-label="Zusammenwirken von Chloroplast und Mitochondrium in der Pflanzenzelle">
+   <rect x="5" y="5" width="410" height="230" rx="30" fill="#f4fbef" stroke="#7cc66b" stroke-width="3"/>
+   <text x="210" y="26" text-anchor="middle" font-size="12" font-weight="800" fill="#145a36">Pflanzenzelle</text>
+   <ellipse cx="105" cy="125" rx="80" ry="50" fill="#cdeec0" stroke="#2e9e5b" stroke-width="3"/><text x="105" y="122" text-anchor="middle" font-size="13" font-weight="800" fill="#145a36">Chloroplast</text><text x="105" y="139" text-anchor="middle" font-size="10" fill="#145a36">Fotosynthese</text>
+   <ellipse cx="315" cy="125" rx="78" ry="44" fill="#ffe1cc" stroke="#e0672f" stroke-width="3"/><path d="M255 125 q12 -25 24 0 q12 25 24 0 q12 -25 24 0 q12 25 24 0" fill="none" stroke="#e0672f" stroke-width="2"/><text x="315" y="160" text-anchor="middle" font-size="12" font-weight="800" fill="#8a3a12">Mitochondrium</text><text x="315" y="176" text-anchor="middle" font-size="10" fill="#8a3a12">Zellatmung</text>
+   <path d="M185 105 L235 105" stroke="#145a36" stroke-width="3" marker-end="url(#pf2)"/><text x="210" y="96" text-anchor="middle" font-size="11" font-weight="700">Glucose, O₂</text>
+   <path d="M235 150 L185 150" stroke="#8a3a12" stroke-width="3" marker-end="url(#pf2)"/><text x="210" y="168" text-anchor="middle" font-size="11" font-weight="700">CO₂, H₂O</text>
+   <path d="M30 40 L60 80" stroke="#ffc93c" stroke-width="5" marker-end="url(#pf2)"/><text x="22" y="38" font-size="11" font-weight="800" fill="#c58a00">Licht</text>
+   <path d="M330 175 L360 215" stroke="#e0672f" stroke-width="3" marker-end="url(#pf2)"/><text x="365" y="222" font-size="11" font-weight="800" fill="#8a3a12">ATP für die Zelle</text>
+   <path d="M105 178 L105 215" stroke="#2e9e5b" stroke-width="3" stroke-dasharray="4 3"/><text x="40" y="228" font-size="10" fill="#145a36">ATP/NADPH bleiben im Calvin-Zyklus</text>
+   
+  </svg>
+  <div class="aufgabe" style="margin-top:0"><span class="anr">2</span>„Pflanzen brauchen keine Mitochondrien, sie haben doch Chloroplasten, die ATP bilden.“ <span class="op">Nimm Stellung</span> zu dieser Aussage. Gehe dabei auf die Nacht und auf nicht grüne Pflanzenteile ein.
+   <details class="loes"><summary>Lösung</summary><div>Die Aussage ist falsch. Das ATP aus der Lichtreaktion wird im Chloroplasten fast vollständig im Calvin-Zyklus verbraucht. Für Wachstum, Transport und alle anderen Zellprozesse wird ATP über die Zellatmung in den Mitochondrien gewonnen, und zwar Tag und Nacht. Wurzeln, Holz und Blüten haben keine Chloroplasten und sind ganz auf Mitochondrien angewiesen. Die Glucose aus der Fotosynthese ist dafür der Energielieferant.</div></details></div>
+ </div>
+ <div class="kasten heft"><h4>✏️ Ins Heft: Energieumwandlungen</h4><p style="text-align:center"><b>Lichtenergie</b> → (Primärreaktion) → <b>chemische Energie in ATP und NADPH + H⁺</b> → (Sekundärreaktion) → <b>chemische Energie in Glucose</b> → (Zellatmung) → <b>ATP für die Zelle</b> + Wärme</p><p>Basiskonzept <b>Stoff- und Energieumwandlung</b>: Teilreaktionen sind energetisch gekoppelt. Basiskonzept <b>Struktur und Funktion</b>: Die Kompartimentierung durch Thylakoidmembran und Stroma ermöglicht verschiedene Reaktionen gleichzeitig nebeneinander.</p></div>
+ <div class="kasten fall"><h4>📦 Fall Rheingrün, Teil 8</h4><p>Die Farm schaltet die LEDs 16 Stunden an und 8 Stunden aus. In der Dunkelphase sinkt die Trockenmasse der Salate leicht. <span class="op">Erkläre</span> diese Beobachtung mit dem Schema.</p></div>
+ <div class="quiz" data-quiz="q9"></div>
+ <div class="fertigbtn"><button class="btn sonne" data-fertig="t9">✓ Thema 9 abschließen (+20 ☀)</button><a class="btn leise" href="#schema-seite">🌀 Schema: Stufe 7</a><a class="btn leise" href="#t10">Weiter zu Thema 10 →</a></div>
+</section>
+
+<!-- ===================== THEMA 10 ===================== -->
+<section class="ansicht" id="t10">
+ <div class="tkopf" style="background:linear-gradient(135deg,#d43f8d,#ff9f2e)">
+  <div class="nr">THEMA 10</div>
+  <h2>Pinkhouse optimieren</h2>
+  <p>Jetzt wird beraten: Licht, CO₂ und Temperatur kosten Geld und Energie. Welche Stellschraube bringt wann am meisten?</p>
+  <span class="leit">Leitfrage: Von welchen abiotischen Faktoren ist die autotrophe Lebensweise abhängig?</span>
+ </div>
+ <div class="sim" id="sim-farm">
+  <h4><span class="tag">SIMULATION</span>Klimacomputer der Farm</h4>
+  <div class="zwei">
+   <div>
+    <div class="regler"><label for="f-l">☀ Licht</label><input type="range" id="f-l" min="0" max="1000" value="300" step="10"><output id="f-lo"></output></div>
+    <div class="regler"><label for="f-c">CO₂</label><input type="range" id="f-c" min="0" max="2000" value="420" step="10"><output id="f-co"></output></div>
+    <div class="regler"><label for="f-t">🌡 Temperatur</label><input type="range" id="f-t" min="0" max="45" value="22" step="1"><output id="f-to"></output></div>
+    <p class="anzeige" id="f-text"></p>
+    <div class="steuer"><label class="klein" for="f-x"><b>x-Achse:</b></label><select id="f-x" class="toggle"><option value="l">Licht</option><option value="c">CO₂</option><option value="t">Temperatur</option></select>
+     <button class="btn klein" id="f-mess">📍 Messpunkt</button><button class="toggle" id="f-kurve">Kurve zeigen</button><button class="btn leise klein" id="f-weg">↺ Punkte löschen</button></div>
+   </div>
+   <div><svg viewBox="0 0 360 260" id="f-svg" aria-label="Diagramm Nettofotosyntheserate"></svg>
+    <svg viewBox="0 0 360 120" id="fass-svg" aria-label="Fassmodell der limitierenden Faktoren"></svg></div>
+  </div>
+  <p class="klein">Modell mit vereinfachten Kurven. Licht in µmol·m⁻²·s⁻¹, CO₂ in ppm, Rate = Nettofotosynthese (rel. Einheiten). Die Zellatmung steigt mit der Temperatur.</p>
+ </div>
+ <div class="aufgabe"><span class="anr">1</span><span class="op">Untersuche</span> mit dem Klimacomputer die Abhängigkeit der Nettofotosyntheserate von <b>einem</b> Faktor. Halte dabei die anderen konstant (Variablenkontrolle) und nimm mindestens acht Messpunkte auf. <span class="op">Beschreibe</span> und <span class="op">erkläre</span> den Kurvenverlauf. Nutze dafür das Schema: Welcher Teilprozess ist betroffen?
+  <details class="tipp"><summary>Tipp: Was steckt hinter den Faktoren?</summary><div>Licht → Primärreaktion (ATP, NADPH). CO₂ → Fixierung durch Rubisco. Temperatur → Enzyme der Sekundärreaktion, aber auch die Zellatmung.</div></details>
+  <details class="loes"><summary>Lösung (Beispiel Licht)</summary><div>Im Dunkeln ist die Nettorate negativ (nur Zellatmung). Mit zunehmender Lichtintensität steigt sie zunächst fast linear an, denn die Primärreaktion liefert mehr ATP und NADPH. Am <b>Lichtkompensationspunkt</b> ist Brutto-Fotosynthese = Atmung (Netto = 0). Dann flacht die Kurve ab und erreicht die <b>Lichtsättigung</b>: Nun begrenzt ein anderer Faktor, meist CO₂ (Fixierung) oder die Temperatur (Enzymgeschwindigkeit). Bei der Temperatur zeigt sich eine Optimumkurve mit steilem Abfall durch Denaturierung, und die Atmung steigt mit. Bei CO₂ zeigt sich eine Sättigungskurve.</div></details>
+ </div>
+ <div class="kasten heft"><h4>✏️ Ins Heft: Abiotische Faktoren</h4>
+  <ul><li><b>Bruttofotosynthese</b> = gesamte Fotosyntheseleistung. <b>Nettofotosynthese</b> = Brutto − Zellatmung (messbar als O₂-Abgabe oder CO₂-Aufnahme).</li>
+   <li><b>Lichtkompensationspunkt:</b> Lichtintensität, bei der Brutto-FS = Atmung. <b>Lichtsättigung:</b> Mehr Licht steigert die Rate nicht weiter.</li>
+   <li><b>CO₂:</b> Sättigungskurve, denn CO₂ ist Substrat der Rubisco. <b>Temperatur:</b> Optimumkurve, weil die Enzyme der Sekundärreaktion temperaturabhängig sind (die Atmung ebenfalls).</li>
+   <li><b>Limitierender Faktor (Minimumfaktor):</b> Der Faktor, der am weitesten vom Optimum entfernt ist, begrenzt die Rate. Nur seine Erhöhung steigert die Fotosynthese (Fassmodell).</li>
+   <li><b>Wasser</b> wirkt meist indirekt: Bei Wassermangel schließen die Stomata, und es fehlt CO₂.</li></ul></div>
+ <div class="kasten exp"><h4>🧪 Experiment (wenn Zeit ist): Wasserpest und Lichtintensität</h4>
+  <p>Ein Spross der Wasserpest (<i>Elodea</i>) wird mit der Schnittstelle nach oben in ein Becherglas mit kohlensäurehaltigem Wasser (etwas Mineralwasser oder NaHCO₃) gestellt und mit einer Lampe in verschiedenen Abständen (z. B. 10, 20, 30, 40 cm) beleuchtet. Gezählt werden die aufsteigenden Gasbläschen pro Minute. Einfacher und genauer geht es mit einem O₂-Sensor.</p>
+  <p class="klein">Variablenkontrolle: gleiche Pflanze, gleiche Temperatur (Wärmefilter bzw. Wasserbad, denn die Lampe erwärmt!), gleiche CO₂-Versorgung, Wartezeit nach jedem Umstellen. Die Lichtintensität nimmt mit dem Quadrat des Abstands ab.</p>
+  <div class="sim" style="margin-bottom:0" id="sim-elodea">
+   <h4><span class="tag">ALTERNATIVE</span>Virtuelle Wasserpest: zähle selbst!</h4>
+   <div class="zwei"><canvas id="el-canvas" width="300" height="300" aria-label="Wasserpest mit aufsteigenden Bläschen"></canvas>
+    <div><div class="regler"><label for="el-d">Lampenabstand</label><input type="range" id="el-d" min="10" max="60" step="10" value="20"><output id="el-do">20 cm</output></div>
+     <div class="steuer"><button class="btn klein" id="el-start">⏱ 30 s zählen</button><button class="btn sonne klein" id="el-klick" disabled>🫧 Bläschen! (antippen)</button></div>
+     <p class="anzeige" id="el-text">Starte die Zählung und tippe bei jedem Bläschen.</p>
+     <div class="tw"><table id="el-tab"><tr><th>Abstand</th><th>Bläschen / 30 s</th></tr></table></div></div></div>
+  </div>
+ </div>
+ <div class="kasten buch"><h4>📘 Buch S. 148–150</h4><p>„Einfluss von Umweltfaktoren“ lesen. <b>Übung:</b> Material B (S. 150), <b>Aufgaben 4 bis 7</b> (Hypothesen und Versuchsplanung mit der Kanadischen Wasserpest). Material A und B 1–2 sind Teil des <a href="#training">Klausurtrainings B</a>.</p>
+  <details class="loes"><summary>Lösungsskizze B4–B7</summary><div><b>4:</b> Bei wenig Chlorophyll wird weniger Licht absorbiert. Die Kurven verlaufen flacher, die Lichtsättigung liegt niedriger (Licht wird eher limitierend). <b>5:</b> Bei Starklicht steigt die Rate mit der Temperatur bis zum Optimum und fällt dann ab. Bei Schwachlicht bleibt sie niedrig und kaum temperaturabhängig, weil Licht limitiert. <b>6:</b> Zwei Ansätze, weil der Einfluss der Temperatur je nach Lichtintensität verschieden sein kann. Licht muss also als zweite Bedingung kontrolliert variiert werden. <b>7:</b> Unabhängige Variable: Temperatur, in festen Schritten (z. B. 5–40 °C in 5-°C-Schritten im Wasserbad). Abhängige Variable: O₂-Freisetzung bzw. Bläschenzahl pro Zeit. Konstant: Lichtintensität je Ansatz, CO₂-Gehalt, Pflanze/Sprosslänge, Messdauer.</div></details></div>
+
+ <div class="kasten ki"><h4>⚖️ Bewertung: Ist die Vertical Farm die Landwirtschaft der Zukunft?</h4>
+  <div class="zwei">
+   <div><b>Argumente, die genannt werden, dafür</b><ul><li>sehr wenig Fläche und Wasser (geschlossener Kreislauf)</li><li>kein Pestizideinsatz, keine Wetterrisiken, ganzjährige Ernte</li><li>kurze Transportwege in die Stadt</li><li>Licht, CO₂ und Temperatur exakt steuerbar (→ Thema 10)</li></ul></div>
+   <div><b>… und dagegen</b><ul><li>hoher Strombedarf für LEDs, Klimatisierung und CO₂-Dosierung, denn das Sonnenlicht ist gratis</li><li>CO₂-Bilanz hängt stark vom Strommix ab</li><li>lohnt sich bisher vor allem für Salat und Kräuter, nicht für Getreide oder Kartoffeln</li><li>hohe Investitionskosten, Arbeitsplätze und Wissen verlagern sich</li></ul></div>
+  </div>
+  <div class="regler"><label for="bew">Meine Position</label><input type="range" id="bew" min="0" max="100" value="50"><output id="bew-o">unentschieden</output></div>
+  <div class="aufgabe" style="margin:.5rem 0"><span class="anr">2</span><span class="op">Beurteile</span> in einem kurzen Text (ca. 150 Wörter), ob Rheingrün eine nachhaltige Idee ist. Benenne deine <b>Kriterien</b> (z. B. ökologisch, ökonomisch, sozial), wäge sie gegeneinander ab und beziehe fotosynthesephysiologisches Wissen ein. Recherchiere mindestens eine Quelle und prüfe sie: Wer steckt dahinter, ist das ein Interessenverband oder Werbung?</div>
+ </div>
+
+ <div class="kasten fall"><h4>📦 Fall Rheingrün, Finale: Euer Beratungsschreiben</h4>
+  <p>Verfasst ein Beratungsschreiben (max. 1 Seite) an Rheingrün mit begründeten Empfehlungen zu <b>Lichtfarbe, Lichtintensität, CO₂ und Temperatur</b>.</p>
+  <p class="klein"><b>Kriterien:</b> jede Empfehlung mit Primär- bzw. Sekundärreaktion begründet · Fachbegriffe korrekt (limitierender Faktor, Lichtsättigung, Wirkungsspektrum …) · Kosten-Nutzen-Gedanke · adressatengerecht für Laien formuliert</p></div>
+ <div class="quiz" data-quiz="q10"></div>
+ <div class="fertigbtn"><button class="btn sonne" data-fertig="t10">✓ Thema 10 abschließen (+20 ☀)</button><a class="btn leise" href="#schema-seite">🌀 Schema: Stufe 8</a><a class="btn leise" href="#training">📝 Übungsklausur B →</a></div>
+</section>
+
+<!-- ===================== SCHEMA ===================== -->
+<section class="ansicht" id="schema-seite">
+ <h2>🌀 Das mitwachsende Überblicksschema</h2>
+ <p>Mit jedem Thema kommt eine Stufe dazu. Stufen, die du schon freigeschaltet hast (Thema abgeschlossen), sind dunkel markiert. Du kannst aber jederzeit vor- und zurückblättern. Übertrage die neue Stufe jeweils in dein Heft.</p>
+ <div class="stufen" id="stufen"></div>
+ <div class="steuer"><button class="toggle" id="verdecken">🙈 Beschriftungen verdecken (Selbsttest)</button><span class="klein" id="stufen-info"></span></div>
+ <div class="schema-wrap">
+ <svg viewBox="0 0 900 600" id="schema" data-l="1" role="img" aria-label="Überblicksschema der Fotosynthese">
+  <defs>
+   <marker id="sp" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="12" refY="8" orient="auto"><path d="M0 1 L16 8 L0 15z" fill="#3b4a3f"/></marker>
+   <marker id="spy" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="12" refY="8" orient="auto"><path d="M0 1 L16 8 L0 15z" fill="#e6a700"/></marker>
+   <marker id="spo" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="12" refY="8" orient="auto"><path d="M0 1 L16 8 L0 15z" fill="#e0672f"/></marker>
+   <marker id="spg" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="12" refY="8" orient="auto"><path d="M0 1 L16 8 L0 15z" fill="#2e9e5b"/></marker>
+   <g id="thy"><rect width="70" height="11" rx="5.5"/></g>
+  </defs>
+  <!-- Stufe 1: Ein-/Ausgänge -->
+  <g class="st s1">
+   <g transform="translate(70,70)"><g stroke="#ffc93c" stroke-width="5" stroke-linecap="round"><line x1="0" y1="-48" x2="0" y2="-38"/><line x1="0" y1="48" x2="0" y2="38"/><line x1="-48" y1="0" x2="-38" y2="0"/><line x1="48" y1="0" x2="38" y2="0"/><line x1="-34" y1="-34" x2="-27" y2="-27"/><line x1="34" y1="34" x2="27" y2="27"/><line x1="34" y1="-34" x2="27" y2="-27"/><line x1="-34" y1="34" x2="-27" y2="27"/></g><circle r="30" fill="#ffd54f"/></g>
+   <g class="lb"><text class="lab" x="70" y="76" text-anchor="middle" font-size="15" font-weight="800" fill="#6b4a00">Licht</text></g>
+   <path d="M108 104 L192 168" stroke="#e6a700" stroke-width="6" marker-end="url(#spy)"/>
+   <rect x="300" y="22" width="64" height="30" rx="10" fill="#dff1ff" stroke="#4a8fd6"/><g class="lb"><text class="lab" x="332" y="43" text-anchor="middle" font-size="15" font-weight="800" fill="#1d4f8a">H₂O</text></g>
+   <path d="M332 54 L332 196" stroke="#4a8fd6" stroke-width="4" marker-end="url(#sp)"/>
+   <rect x="620" y="22" width="76" height="30" rx="10" fill="#eee" stroke="#777"/><g class="lb"><text class="lab" x="658" y="43" text-anchor="middle" font-size="15" font-weight="800" fill="#333">CO₂</text></g>
+   <path d="M658 54 L658 196" stroke="#777" stroke-width="4" marker-end="url(#sp)"/>
+   <path d="M200 410 L200 540" stroke="#4a8fd6" stroke-width="4" marker-end="url(#sp)"/>
+   <rect x="168" y="548" width="64" height="30" rx="10" fill="#dff1ff" stroke="#4a8fd6"/><g class="lb"><text class="lab" x="200" y="569" text-anchor="middle" font-size="15" font-weight="800" fill="#1d4f8a">O₂</text></g>
+   <path d="M658 404 L658 540" stroke="#e0672f" stroke-width="4" marker-end="url(#spo)"/>
+   <rect x="610" y="548" width="96" height="30" rx="10" fill="#ffe7d6" stroke="#e0672f"/><g class="lb"><text class="lab" x="658" y="569" text-anchor="middle" font-size="15" font-weight="800" fill="#8a3a12">Glucose</text></g>
+  </g>
+  <g class="st s1 nur1">
+   <rect x="170" y="160" width="580" height="280" rx="40" fill="#f3fbef" stroke="#7cc66b" stroke-width="3" stroke-dasharray="10 7"/>
+   <text x="460" y="290" text-anchor="middle" font-size="26" font-weight="800" fill="#2e9e5b">Blatt / grüne Zelle</text>
+   <text x="460" y="330" text-anchor="middle" font-size="44" font-weight="800" fill="#7cc66b">?</text>
+   <text x="460" y="596" text-anchor="middle" font-size="14" font-weight="700" fill="#145a36">6 CO₂ + 12 H₂O → C₆H₁₂O₆ + 6 O₂ + 6 H₂O</text>
+  </g>
+  <!-- Stufe 2: Chloroplast -->
+  <g class="st s2">
+   <ellipse cx="450" cy="300" rx="360" ry="168" fill="#d6f2c8" stroke="#2e9e5b" stroke-width="6"/>
+   <ellipse cx="450" cy="300" rx="349" ry="158" fill="#eaf8e1" stroke="#6cbf6f" stroke-width="2"/>
+   <g fill="#47a85a" stroke="#1f6b35" stroke-width="1.3">
+    <use href="#thy" x="200" y="230"/><use href="#thy" x="200" y="243"/><use href="#thy" x="200" y="256"/><use href="#thy" x="200" y="269"/><use href="#thy" x="200" y="282"/>
+    <use href="#thy" x="310" y="250"/><use href="#thy" x="310" y="263"/><use href="#thy" x="310" y="276"/><use href="#thy" x="310" y="289"/><use href="#thy" x="310" y="302"/>
+    <use href="#thy" x="230" y="315"/><use href="#thy" x="230" y="328"/><use href="#thy" x="230" y="341"/>
+   </g>
+   <path d="M270 262 L310 270 M270 290 L300 320 M380 280 L410 290" stroke="#47a85a" stroke-width="5"/>
+   <path d="M332 150 L332 238" stroke="#4a8fd6" stroke-width="4" marker-end="url(#sp)"/>
+   <path d="M200 352 L200 470" stroke="#4a8fd6" stroke-width="4"/>
+   <g class="lb"><text class="lab" x="40" y="496" font-size="15" font-weight="800" fill="#145a36">Chloroplast</text></g>
+   <g class="lb"><text class="lab" x="150" y="222" font-size="13" font-weight="700" fill="#145a36">Thylakoide (Granum)</text></g>
+   <g class="lb"><text class="lab" x="500" y="452" font-size="14" font-weight="700" fill="#145a36">Stroma</text></g>
+  </g>
+  <!-- Stufe 3: Pigmente -->
+  <g class="st s3">
+   <path d="M114 96 L205 170" stroke="#e64b4b" stroke-width="3" stroke-dasharray="6 5"/><path d="M102 110 L190 182" stroke="#4a6cff" stroke-width="3" stroke-dasharray="6 5"/>
+   <g fill="#0c5f2a"><circle cx="210" cy="236" r="3"/><circle cx="230" cy="249" r="3"/><circle cx="252" cy="262" r="3"/><circle cx="320" cy="256" r="3"/><circle cx="345" cy="282" r="3"/><circle cx="365" cy="295" r="3"/><circle cx="245" cy="334" r="3"/></g>
+   <g class="lb"><text class="lab" x="128" y="40" font-size="11.5" font-weight="700" fill="#7a2a7a">Pigmente: Chl a, Chl b,</text></g>
+   <g class="lb"><text class="lab" x="128" y="54" font-size="11.5" font-weight="700" fill="#7a2a7a">Carotinoide (Rot + Blau)</text></g>
+  </g>
+  <!-- Stufe 4: Primär / Sekundär -->
+  <g class="st s4">
+   <rect x="188" y="186" width="250" height="0.1" fill="none"/>
+   <g class="lb"><text class="lab" x="392" y="222" font-size="13" font-weight="800" fill="#4a3db0">PRIMÄRREAKTION</text></g>
+   <path d="M658 150 L658 202" stroke="#777" stroke-width="4" marker-end="url(#sp)"/><path d="M658 398 L658 470" stroke="#e0672f" stroke-width="4"/>
+   <circle cx="658" cy="300" r="96" fill="#fff7e6" stroke="#e0672f" stroke-width="4"/>
+   <g class="lb"><text class="lab" x="658" y="292" text-anchor="middle" font-size="14" font-weight="800" fill="#8a3a12">SEKUNDÄR-</text></g>
+   <g class="lb"><text class="lab" x="658" y="310" text-anchor="middle" font-size="14" font-weight="800" fill="#8a3a12">REAKTION</text></g>
+   <path d="M425 258 L553 258" stroke="#3b4a3f" stroke-width="3" marker-end="url(#sp)"/><g class="lb"><text class="lab" x="489" y="252" text-anchor="middle" font-size="13" font-weight="800" fill="#b8860b">ATP</text></g>
+   <path d="M425 296 L560 296" stroke="#3b4a3f" stroke-width="3" marker-end="url(#sp)"/><g class="lb"><text class="lab" x="489" y="290" text-anchor="middle" font-size="13" font-weight="800" fill="#2457d6">NADPH + H⁺</text></g>
+   <path d="M560 340 L432 340" stroke="#8a8a8a" stroke-width="3" marker-end="url(#sp)"/><g class="lb"><text class="lab" x="494" y="334" text-anchor="middle" font-size="12" font-weight="700" fill="#666">ADP + P</text></g>
+   <path d="M556 376 L432 376" stroke="#8a8a8a" stroke-width="3" marker-end="url(#sp)"/><g class="lb"><text class="lab" x="494" y="370" text-anchor="middle" font-size="12" font-weight="700" fill="#666">NADP⁺</text></g>
+  </g>
+  <!-- Stufe 5: Lichtreaktion im Detail -->
+  <g class="st s5">
+   <g transform="translate(398,318)"><rect x="-6" y="0" width="12" height="22" rx="3" fill="#8a5cf6"/><circle cx="0" cy="-6" r="10" fill="#b79cff" stroke="#8a5cf6" stroke-width="2"/></g>
+   <g class="lb"><text class="lab" x="226" y="368" font-size="11" font-weight="700" fill="#4a3db0">① Licht regt Chlorophyll an → e⁻</text></g>
+   <g class="lb"><text class="lab" x="226" y="384" font-size="11" font-weight="700" fill="#4a3db0">② Fotolyse: 2 H₂O → O₂ + 4 H⁺ + 4 e⁻</text></g>
+   <g class="lb"><text class="lab" x="226" y="400" font-size="11" font-weight="700" fill="#4a3db0">③ e⁻-Transport: NADP⁺ → NADPH + H⁺</text></g>
+   <g class="lb"><text class="lab" x="226" y="416" font-size="11" font-weight="700" fill="#4a3db0">④ H⁺-Gradient → ATP-Synthase → ATP</text></g>
+  </g>
+  <!-- Stufe 6: Calvin-Zyklus -->
+  <g class="st s6">
+   <path d="M600 226 A96 96 0 0 1 752 290" fill="none" stroke="#e0672f" stroke-width="7" marker-end="url(#spo)" opacity=".85"/>
+   <path d="M748 330 A96 96 0 0 1 664 396" fill="none" stroke="#e0672f" stroke-width="7" marker-end="url(#spo)" opacity=".85"/>
+   <path d="M620 389 A96 96 0 0 1 570 262" fill="none" stroke="#e0672f" stroke-width="7" marker-end="url(#spo)" opacity=".85"/>
+   <g class="lb"><text class="lab" x="700" y="196" font-size="12" font-weight="800" fill="#8a3a12">① Fixierung (Rubisco)</text></g>
+   <g class="lb"><text class="lab" x="700" y="212" font-size="11" fill="#8a3a12">CO₂ + RuBP → 2 PGS</text></g>
+   <g class="lb"><text class="lab" x="745" y="392" font-size="12" font-weight="800" fill="#8a3a12">② Reduktion</text></g>
+   <g class="lb"><text class="lab" x="745" y="408" font-size="11" fill="#8a3a12">PGS → PGA</text></g>
+   <g class="lb"><text class="lab" x="745" y="422" font-size="11" fill="#8a3a12">(ATP, NADPH)</text></g>
+   <g class="lb"><text class="lab" x="470" y="420" font-size="12" font-weight="800" fill="#8a3a12">③ Regeneration</text></g>
+   <g class="lb"><text class="lab" x="470" y="436" font-size="11" fill="#8a3a12">PGA → RuBP (ATP)</text></g>
+  </g>
+  <!-- Stufe 7: Energie & Mitochondrium -->
+  <g class="st s7">
+   <rect x="250" y="94" width="400" height="28" rx="14" fill="#fff3c4" stroke="#e6a700"/>
+   <g class="lb"><text class="lab" x="450" y="113" text-anchor="middle" font-size="12.5" font-weight="800" fill="#6b4a00">Energie: Licht → ATP + NADPH → Glucose</text></g>
+   <ellipse cx="815" cy="545" rx="62" ry="30" fill="#ffe1cc" stroke="#e0672f" stroke-width="3"/>
+   <path d="M768 545 q8 -16 16 0 q8 16 16 0 q8 -16 16 0 q8 16 16 0 q8 -16 16 0" fill="none" stroke="#e0672f" stroke-width="2"/>
+   <path d="M708 563 L750 556" stroke="#e0672f" stroke-width="3" marker-end="url(#spo)"/>
+   <g class="lb"><text class="lab" x="790" y="592" text-anchor="middle" font-size="11" font-weight="800" fill="#8a3a12">Mitochondrium: ATP für die Zelle</text></g>
+  </g>
+  <!-- Stufe 8: Limitierende Faktoren -->
+  <g class="st s8">
+   <rect x="12" y="132" width="128" height="22" rx="11" fill="#ff5fa2"/><text x="76" y="147" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Licht → Primär</text>
+   <rect x="700" y="60" width="150" height="22" rx="11" fill="#ff5fa2"/><text x="775" y="75" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">CO₂ → Fixierung</text>
+   <rect x="760" y="132" width="124" height="38" rx="12" fill="#ff5fa2"/><text x="822" y="147" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Temperatur →</text><text x="822" y="162" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Enzyme (Sek.)</text>
+  </g>
+ </svg>
+ </div>
+ <div class="kasten heft" id="stufen-text"></div>
+</section>
+
+<!-- ===================== KLAUSURTRAINING ===================== -->
+<section class="ansicht" id="training">
+ <h2>📝 Klausurtraining</h2>
+ <p>Beide Übungsklausuren beruhen auf <b>Materialien aus dem Buch</b>. Bearbeite sie wie eine echte Klausur: <b>90 Minuten</b>, nur die Materialseite (nicht den Fließtext lesen!), schriftlich in ganzen Sätzen. Danach kontrollierst du mit der Lösungsskizze und markierst, was gefehlt hat.</p>
+ <div class="kasten sprache"><h4>💬 Operatoren, die in der Klausur vorkommen</h4>
+  <div class="tw"><table>
+   <tr><th>Operator</th><th>Was du tun sollst</th><th>AFB</th></tr>
+   <tr><td>beschreiben</td><td>Sachverhalte/Daten strukturiert und fachsprachlich wiedergeben, <i>ohne</i> Erklärung</td><td>I–II</td></tr>
+   <tr><td>erklären</td><td>Sachverhalte auf Gesetzmäßigkeiten/Ursachen zurückführen („weil …“)</td><td>II</td></tr>
+   <tr><td>erläutern</td><td>erklären und durch zusätzliche Informationen/Beispiele verständlich machen</td><td>II</td></tr>
+   <tr><td>auswerten / analysieren</td><td>Daten in Zusammenhang bringen, Schlüsse ziehen</td><td>II–III</td></tr>
+   <tr><td>begründen</td><td>Aussagen durch Argumente/Belege stützen</td><td>III</td></tr>
+   <tr><td>Hypothese aufstellen</td><td>begründete, prüfbare Vermutung formulieren</td><td>III</td></tr>
+   <tr><td>prüfen / beurteilen</td><td>Aussagen an Fachwissen/Daten messen und zu einem begründeten Urteil kommen</td><td>III</td></tr>
+  </table></div></div>
+
+ <div class="karte" style="border-top:8px solid var(--t5)">
+  <h3>Übungsklausur A · Blatt, Pigmente, Spektren <span class="klein">(nach Thema 5)</span></h3>
+  <p class="klein">Bearbeitungszeit 90 min · 60 BE · Material: Buch S. 155 (H), S. 131 (D), S. 134 (A)</p>
+  <h4>Aufgabe 1 · Sonnen- und Schattenblätter (Buch S. 155, Material H)</h4>
+  <ol>
+   <li><span class="op">Begründen</span> Sie das Vorgehen beim Sammeln der Sonnen- und Schattenblätter. <i>(4 BE)</i></li>
+   <li><span class="op">Beschreiben</span> und <span class="op">erklären</span> Sie die Beobachtungen in Ansatz 1. <i>(6 BE)</i></li>
+   <li><span class="op">Berechnen</span> Sie die Mittelwerte der Blattflächen (Ansatz 2) und der SLA-Werte (Ansatz 3). <span class="op">Erklären</span> Sie, warum der SLA-Wert ein Maß für die Blattdicke ist, und <span class="op">prüfen</span> Sie, ob die Werte zu Ansatz 1 passen. <i>(10 BE)</i></li>
+   <li><span class="op">Prüfen</span> Sie die funktionalen Erklärungen a) bis c) aus Aufgabe 7 des Materials. <i>(8 BE)</i></li>
+  </ol>
+  <h4>Aufgabe 2 · Chromatografie von Blattfarbstoffen (Buch S. 131, Material D)</h4>
+  <ol>
+   <li><span class="op">Beschreiben</span> und <span class="op">erklären</span> Sie die Beobachtungen. <i>(6 BE)</i></li>
+   <li><span class="op">Ermitteln</span> Sie die R<sub>f</sub>-Werte und <span class="op">identifizieren</span> Sie die Farbstoffe. <i>(6 BE)</i></li>
+   <li><span class="op">Erklären</span> Sie, warum ein schnell wandernder Stoff einen hohen R<sub>f</sub>-Wert hat. <i>(4 BE)</i></li>
+  </ol>
+  <h4>Aufgabe 3 · Algen in verschiedenen Wassertiefen (Buch S. 134, Material A)</h4>
+  <ol>
+   <li><span class="op">Erklären</span> Sie, wie sich das Spektrum des Sonnenlichts mit zunehmender Wassertiefe verändert. <i>(5 BE)</i></li>
+   <li><span class="op">Erklären</span> Sie, warum Rot- und Braunalgen in Wasserschichten unterhalb der Grünalgen existieren können. <i>(6 BE)</i></li>
+   <li><span class="op">Skizzieren</span> Sie das zu erwartende Wirkungsspektrum einer Rotalge und <span class="op">begründen</span> Sie Ihre Skizze. <i>(5 BE)</i></li>
+  </ol>
+  <label class="klein"><input type="checkbox" class="fertig-check" data-ziel="loes-a"> Ich habe die Klausur vollständig bearbeitet.</label>
+  <details class="loes" id="loes-a" hidden><summary>Lösungsskizze zur Selbstkontrolle</summary><div>
+   <p><b>1.1</b> Gleicher Baum, also gleiche genetische Ausstattung. Gleiche Höhe (1,5 m) und gleiche Blattposition (2. und 5. Blatt von der Spitze), also gleiches Alter. Damit unterscheiden sich die Blätter nur in den Lichtverhältnissen. Je fünf Äste dienen als Wiederholungen für zuverlässige Mittelwerte.</p>
+   <p><b>1.2</b> Nach dem Trocknen ist das Schattenblatt stärker geschrumpft und gewellt, das Sonnenblatt bleibt fast unverändert. Das Schattenblatt ist dünner und hat eine dünnere Kutikula, deshalb verliert es schneller Wasser und hat weniger Festigungsgewebe.</p>
+   <p><b>1.3</b> Blattfläche: Sonne ≈ 30,9 cm², Schatten ≈ 40,3 cm². SLA: Sonne ≈ 111 cm²/g, Schatten ≈ 444 cm²/g. Hohe SLA bedeutet viel Fläche pro Masse, also ein dünnes Blatt. Schattenblätter sind etwa viermal „dünner“. Das passt zu Ansatz 1: Dünne Blätter trocknen schneller aus.</p>
+   <p><b>1.4</b> a) widerlegt: Gleiche Blattposition bedeutet gleiches Alter. b) unwahrscheinlich: Gleicher Baum und gleiche Höhe sprechen für eine vergleichbare Versorgung, und die Unterschiede passen nicht zu Mangelsymptomen. c) gestützt: Sonnenblätter haben mehr Palisadenschichten (dick, hohe Fotosyntheseleistung bei Starklicht), Schattenblätter eine große, dünne Fläche (Lichtausbeute bei Schwachlicht, wenig atmendes Gewebe).</p>
+   <p><b>2.1</b> Nach 3 Minuten hat sich die grüne Bande vom Start gelöst, eine gelbe Bande wandert voraus. Am Ende sieht man mehrere gelbe, grüne und eine graue Bande. Das Blattextrakt ist ein Gemisch, dessen Farbstoffe unterschiedlich stark an der polaren stationären Phase haften bzw. sich im Laufmittel lösen.</p>
+   <p><b>2.2</b> R<sub>f</sub> = Strecke Stoff ÷ Strecke Front (12 cm): D 0,96 Carotin · C 0,33 Chlorophyll a · B 0,17 Chlorophyll b · A ≈ 0,08 Lutein.</p>
+   <p><b>2.3</b> Ein Stoff, der kaum an der stationären Phase haftet und sich gut im Laufmittel löst, wandert fast mit der Front. Seine Strecke liegt nahe an der Frontstrecke, deshalb ist der Quotient groß.</p>
+   <p><b>3.1</b> Mit zunehmender Tiefe wird zuerst rotes Licht absorbiert (nach ca. 15 m fast weg), dann Orange und Gelb. In 75 m kommt nur noch blaugrünes Licht (ca. 470–500 nm) an.</p>
+   <p><b>3.2</b> Rotalgen (Phycoerythrin, Phycocyanin) und Braunalgen (Fucoxanthin) besitzen zusätzliche Pigmente, die im grünen und gelben Bereich (500–600 nm) absorbieren. Dort absorbieren Chlorophyll a und b kaum. Diese Pigmente geben die Energie an Chlorophyll a weiter, so können die Algen das tief eindringende Licht nutzen.</p>
+   <p><b>3.3</b> Maxima bei ca. 430 nm und 660–680 nm (Chlorophyll a) und zusätzlich ein breites hohes Plateau zwischen ca. 500 und 620 nm (Phycoerythrin, Phycocyanin, Carotinoide). Kein ausgeprägtes „Grünloch“.</p>
+  </div></details>
+ </div>
+
+ <div class="karte" style="border-top:8px solid var(--t10)">
+  <h3>Übungsklausur B · Primär- und Sekundärreaktionen, abiotische Faktoren <span class="klein">(nach Thema 10)</span></h3>
+  <p class="klein">Bearbeitungszeit 90 min · 60 BE · Material: Buch S. 145 (A), S. 147 (B), S. 150 (A, B)</p>
+  <h4>Aufgabe 1 · Aufklärung des CO₂-Akzeptors (Buch S. 145, Material A)</h4>
+  <ol>
+   <li><span class="op">Begründen</span> Sie mithilfe von Ansatz A, dass Ribulose-1,5-bisphosphat der primäre Akzeptor und 3-Phosphoglycerat das unmittelbare Folgeprodukt ist. <i>(8 BE)</i></li>
+   <li><span class="op">Erklären</span> Sie die Versuchsbeobachtungen in Ansatz B. <i>(8 BE)</i></li>
+   <li><span class="op">Begründen</span> Sie mit Ansatz B, dass für die Weiterverarbeitung von 3-Phosphoglycerat ATP und NADPH + H⁺ benötigt werden. <i>(5 BE)</i></li>
+  </ol>
+  <h4>Aufgabe 2 · Temperaturabhängigkeit der Sekundärreaktionen (Buch S. 147, Material B)</h4>
+  <ol>
+   <li><span class="op">Stellen</span> Sie die Werte in einem geeigneten Diagramm <span class="op">dar</span>. <i>(6 BE)</i></li>
+   <li><span class="op">Erklären</span> Sie die Versuchsergebnisse. Gehen Sie dabei auf den Zusammenhang von Primär- und Sekundärreaktionen ein. <i>(9 BE)</i></li>
+  </ol>
+  <h4>Aufgabe 3 · Brutto- und Nettofotosynthese, Umweltfaktoren (Buch S. 150, Material A und B)</h4>
+  <ol>
+   <li><span class="op">Erklären</span> Sie den Unterschied zwischen Netto- und Bruttofotosyntheserate. <i>(4 BE)</i></li>
+   <li><span class="op">Vervollständigen</span> Sie die Tabelle aus Material A. <i>(6 BE)</i></li>
+   <li><span class="op">Planen</span> Sie einen Versuch, mit dem der Lichtkompensationspunkt der Algen ermittelt werden kann. <i>(4 BE)</i></li>
+   <li><span class="op">Deuten</span> Sie die Versuchsergebnisse aus Material B. <i>(6 BE)</i></li>
+   <li><span class="op">Begründen</span> Sie, warum die Versuche in Material B bei konstanter Temperatur durchgeführt wurden. <i>(4 BE)</i></li>
+  </ol>
+  <label class="klein"><input type="checkbox" class="fertig-check" data-ziel="loes-b"> Ich habe die Klausur vollständig bearbeitet.</label>
+  <details class="loes" id="loes-b" hidden><summary>Lösungsskizze zur Selbstkontrolle</summary><div>
+   <p><b>1.1</b> Nach dem Stopp der CO₂-Zufuhr (X) steigt die RuBP-Konzentration, die PGS-Konzentration sinkt. RuBP wird also normalerweise zusammen mit CO₂ verbraucht und häuft sich ohne CO₂ an, es ist der Akzeptor. PGS wird ohne CO₂ nicht mehr gebildet, aber weiter verbraucht, es ist das direkte Produkt der Fixierung.</p>
+   <p><b>1.2</b> Bei Licht stellen sich konstante PGS- und RuBP-Spiegel ein, Glucose nimmt stetig zu. Nach dem Abschalten des Lichts (Y) steigt PGS, RuBP fällt stark, und Glucose bleibt konstant. Ohne Licht entstehen kein ATP und kein NADPH: Die Reduktion von PGS stoppt (PGS staut sich), die ATP-abhängige Regeneration von RuBP stoppt, RuBP wird durch die noch laufende Fixierung aufgebraucht, und es entsteht keine Glucose mehr.</p>
+   <p><b>1.3</b> PGS häuft sich genau dann an, wenn die Lichtreaktion ausfällt, also wenn ATP und NADPH fehlen. Die Weiterverarbeitung hängt somit von diesen Produkten der Primärreaktion ab.</p>
+   <p><b>2.1</b> Liniendiagramm: x-Achse Dauer der Dunkelphase (s), y-Achse O₂-Freisetzung (%). Zwei beschriftete Kurven (10 °C, 25 °C), Achsen mit Einheiten, Titel.</p>
+   <p><b>2.2</b> Der Lichtblitz treibt die temperaturunabhängige Primärreaktion an (O₂, ATP, NADPH). Damit beim nächsten Blitz wieder voll O₂ frei werden kann, müssen die enzymatischen Sekundärreaktionen in der Dunkelphase ATP und NADPH verbrauchen und ADP + P und NADP⁺ zurückliefern, denn NADP⁺ ist der Elektronenakzeptor. Bei 25 °C laufen die Enzyme schneller (RGT-Regel), nach 0,3 s ist alles regeneriert (100 %). Bei 10 °C dauert es etwa 0,6 s. Die Primärreaktion hängt also von der Sekundärreaktion ab. Die Kopplung ist wechselseitig.</p>
+   <p><b>3.1</b> Brutto = gesamte O₂-Produktion bzw. CO₂-Fixierung. Netto = Brutto minus Zellatmung, also das, was man von außen messen kann.</p>
+   <p><b>3.2</b> Atmung: 3 | 3 · Brutto: 13 | 0 · Netto: 10 | −3 (mg/L). Annahme: Die Atmung ist im Licht so groß wie im Dunkeln.</p>
+   <p><b>3.3</b> Gleiche Algenmenge, konstante Temperatur und CO₂-Konzentration. Lichtintensität schrittweise variieren (z. B. Dimmer oder Abstand) und jeweils die O₂-Konzentration vorher und nachher messen. Der Lichtkompensationspunkt ist die Intensität, bei der sich die O₂-Konzentration nicht ändert (Netto = 0).</p>
+   <p><b>3.4</b> Bei geringer CO₂-Konzentration steigt die Rate bei Stark- und Schwachlicht gleich an: CO₂ ist limitierend. Dann erreichen beide Kurven ein Plateau, bei Schwachlicht früher und niedriger: Jetzt limitiert das Licht. Höhere Lichtintensität erhöht das Plateau.</p>
+   <p><b>3.5</b> Die Temperatur beeinflusst die enzymatischen Sekundärreaktionen und die Atmung. Damit nur Licht und CO₂ als unabhängige Variablen wirken, muss sie konstant gehalten werden (Variablenkontrolle).</p>
+  </div></details>
+ </div>
+
+ <h3>🔁 Weitere Übungsaufgaben aus dem Buch (zwischendurch)</h3>
+ <div class="tw"><table>
+  <tr><th>Thema</th><th>Buch</th><th>Aufgaben</th></tr>
+  <tr><td>1 Bedeutung</td><td>S. 127, Material A (CO₂-Verbrauch von Gerste)</td><td>1, 2</td></tr>
+  <tr><td>2 Blattaufbau</td><td>S. 129, Material B/C (Efeu, Waldkiefer)</td><td>je 1, 2</td></tr>
+  <tr><td>3 Stomata</td><td>S. 152, Material D (Stomatabewegungen)</td><td>1</td></tr>
+  <tr><td>6 Überblick</td><td>S. 137 D (Blackman), S. 139 A (Hill)</td><td>1–2 bzw. 1–2</td></tr>
+  <tr><td>7 Lichtreaktion</td><td>S. 141, Material C (Jagendorf)</td><td>1, 2</td></tr>
+  <tr><td>9 Zusammenhang</td><td>S. 147, Material C (Arnon)</td><td>1, 2</td></tr>
+  <tr><td>10 Faktoren</td><td>S. 150, Material B</td><td>4–7</td></tr>
+ </table></div>
+ <p class="klein">Lösungsskizzen stehen jeweils im passenden Thema.</p>
+</section>
+
+<!-- ===================== CHECK-OUT ===================== -->
+<section class="ansicht" id="abschluss">
+ <h2>🏁 Check-out: Was weißt du jetzt?</h2>
+ <h3>1 · Deine Check-in-Aussagen, jetzt mit Auflösung</h3>
+ <p>Vergleiche deine Einschätzung vom Anfang mit der Auflösung. Bei welchen Aussagen hat sich deine Vorstellung verändert? Notiere zwei davon mit Begründung im Heft.</p>
+ <div id="checkout-liste"></div>
+ <h3>2 · Selbsttest</h3>
+ <div class="quiz" data-quiz="final"></div>
+ <h3>3 · Kompetenzraster: vorher und nachher</h3>
+ <div class="tw"><table class="kr" id="kr-nachher"></table></div>
+ <div class="kasten denk"><h4>🪞 Reflexion (Heft)</h4><ul><li>Was war für mich in dieser Reihe am schwierigsten, und was hat mir geholfen, es zu verstehen?</li><li>Welche Teile des Schemas kann ich aus dem Kopf zeichnen, welche noch nicht?</li><li>Was werde ich vor der Klausur noch einmal üben? (→ <a href="#training">Klausurtraining</a>)</li></ul></div>
+ <div class="abz" id="abzeichen2"></div>
+</section>
+
+<!-- ===================== GLOSSAR ===================== -->
+<section class="ansicht" id="glossar">
+ <h2>📖 Glossar</h2>
+ <input class="suche" id="gl-suche" type="search" placeholder="Begriff suchen …" aria-label="Glossar durchsuchen">
+ <dl class="glossar" id="gl-liste"></dl>
+</section>
+
+</main>
+<footer>
+ Patrick Hafner · Kaiserin-Augusta-Schule Köln · Biologie Q1 (GK) · Buchverweise: <i>Biologie heute SII</i> (Westermann) · Externe Inhalte (Wikimedia, YouTube) werden erst nach Klick geladen. · <a href="../../index.html">Alle Einheiten</a> · <a href="../../impressum.html">Impressum</a> · <a href="../../datenschutz.html">Datenschutz</a> · <button class="btn leise klein" id="reset">Fortschritt zurücksetzen</button>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var $=function(s,el){return (el||document).querySelector(s)}, $$=function(s,el){return Array.prototype.slice.call((el||document).querySelectorAll(s))};
+var NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent,txt){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(txt!=null)e.textContent=txt;if(parent)parent.appendChild(e);return e}
+var KEY="fs-q1-sonnenfabrik";
+var Z={punkte:0,fertig:{},einmal:{},checkin:{},krv:{},krn:{},quiz:{}};
+try{var s=localStorage.getItem(KEY);if(s)Z=Object.assign(Z,JSON.parse(s))}catch(e){}
+function speichern(){try{localStorage.setItem(KEY,JSON.stringify(Z))}catch(e){}}
+function toast(t){var x=$("#toast");x.textContent=t;x.classList.add("zeigen");clearTimeout(toast.t);toast.t=setTimeout(function(){x.classList.remove("zeigen")},2200)}
+function punkte(n,key,txt){if(key){if(Z.einmal[key])return;Z.einmal[key]=1}Z.punkte+=n;speichern();zeigePunkte();toast("+"+n+" ☀ "+(txt||""))}
+function zeigePunkte(){$("#punkte").textContent="☀ "+Z.punkte}
+
+/* ---------- Themen ---------- */
+var THEMEN=[
+ {id:"t1",t:"Woher kommt die Masse?",u:"Fotosynthese als Stoff- und Energieumwandlung",f:"var(--t1)",b:"🌳 Massendetektiv"},
+ {id:"t2",t:"Das Blatt als Solarkraftwerk",u:"Blattaufbau & Chloroplast",f:"var(--t2)",b:"🍃 Blattarchitekt"},
+ {id:"t3",t:"Tore zur Luft & Schattenblätter",u:"Stomata, Angepasstheiten",f:"var(--t3)",b:"🚪 Torwächter"},
+ {id:"t4",t:"Farbenjagd im Blatt",u:"Chromatografie (Experiment)",f:"var(--t4)",b:"🎨 Farbenjäger"},
+ {id:"t5",t:"Warum leuchtet die Farm pink?",u:"Absorptions- & Wirkungsspektrum",f:"var(--t5)",b:"🌈 Spektralprofi"},
+ {id:"t6",t:"Zwei Teams in der Fabrik",u:"Primär- & Sekundärreaktionen",f:"var(--t6)",b:"🤝 Teamchef"},
+ {id:"t7",t:"Aus Licht werden ATP und NADPH",u:"Lichtreaktion, chemiosmotische ATP-Bildung",f:"var(--t7)",b:"⚡ Lichtwandler"},
+ {id:"t8",t:"Das Kohlenstoff-Karussell",u:"Calvin-Zyklus",f:"var(--t8)",b:"🎠 Karussellmeister"},
+ {id:"t9",t:"Alles hängt zusammen",u:"Kopplung stofflich & energetisch",f:"var(--t9)",b:"🧩 Systemdenker"},
+ {id:"t10",t:"Pinkhouse optimieren",u:"Abiotische Faktoren & Bewertung",f:"var(--t10)",b:"🏆 Farmberater"}];
+function themenkarten(){
+ var r=$("#themenkarten");r.innerHTML="";
+ THEMEN.forEach(function(t,i){var a=document.createElement("a");a.className="tkarte"+(Z.fertig[t.id]?" fertig":"");a.href="#"+t.id;a.style.borderTop="7px solid "+t.f;
+  a.innerHTML='<div class="tn" style="color:'+t.f+'">THEMA '+(i+1)+'</div><h3>'+t.t+'</h3><p>'+t.u+'</p>';r.appendChild(a)});
+ var e=document.createElement("a");e.className="tkarte";e.href="#training";e.style.borderTop="7px solid var(--dunkel)";e.innerHTML='<div class="tn">KLAUSURTRAINING</div><h3>Übungsklausuren A &amp; B</h3><p>je 90 min, Buchmaterial, mit Lösungsskizze</p>';r.appendChild(e);
+ ["#abzeichen","#abzeichen2"].forEach(function(sel){var z=$(sel);if(!z)return;z.innerHTML="";THEMEN.forEach(function(t){var s=document.createElement("span");s.textContent=t.b;if(Z.fertig[t.id])s.className="hat";z.appendChild(s)})});
+ $$("#tabs a").forEach(function(a){var id=a.getAttribute("href").slice(1);a.classList.toggle("fertig",!!Z.fertig[id])});
+}
+$$("[data-fertig]").forEach(function(b){b.addEventListener("click",function(){var id=b.getAttribute("data-fertig");if(!Z.fertig[id]){Z.fertig[id]=1;punkte(20,"fertig-"+id,"Thema abgeschlossen!")}else toast("Schon abgeschlossen ✓");themenkarten();stufenButtons()})});
+
+/* ---------- Router ---------- */
+function route(){
+ var h=(location.hash||"#start").slice(1),ziel=document.getElementById(h),sec=ziel?(ziel.classList.contains("ansicht")?ziel:ziel.closest(".ansicht")):null;
+ if(!sec){sec=$("#start");ziel=sec}
+ $$(".ansicht").forEach(function(s){s.classList.toggle("zeigen",s===sec)});
+ $$("#tabs a").forEach(function(a){a.classList.toggle("aktiv",a.getAttribute("href")==="#"+sec.id)});
+ var akt=$("#tabs a.aktiv"),tb=$("#tabs");if(akt)tb.scrollLeft=akt.offsetLeft-tb.offsetLeft-tb.clientWidth/2+akt.offsetWidth/2;
+ if(ziel===sec)window.scrollTo(0,0);else setTimeout(function(){ziel.scrollIntoView({behavior:"smooth"})},60);
+ if(sec.id==="schema-seite")setTimeout(labBoxen,50);
+}
+window.addEventListener("hashchange",route);
+
+/* ---------- Check-in / Check-out ---------- */
+var AUSSAGEN=[
+ {t:"Pflanzen beziehen die Baustoffe für ihr Wachstum hauptsächlich aus dem Boden.",r:false,e:"Der größte Teil der Trockenmasse stammt aus dem CO₂ der Luft (Thema 1). Aus dem Boden kommen nur Wasser und Mineralstoffe."},
+ {t:"Pflanzen betreiben Fotosynthese, Tiere betreiben Zellatmung.",r:false,e:"Pflanzen betreiben auch Zellatmung, und zwar Tag und Nacht (Thema 1, 9)."},
+ {t:"Der bei der Fotosynthese frei werdende Sauerstoff stammt aus dem CO₂.",r:false,e:"Er stammt aus dem Wasser (Fotolyse, Hill-Reaktion, Thema 6)."},
+ {t:"Blätter sind grün, weil Chlorophyll grünes Licht besonders gut absorbiert.",r:false,e:"Umgekehrt: Grünes Licht wird kaum absorbiert, sondern reflektiert bzw. durchgelassen (Thema 5)."},
+ {t:"Die „Dunkelreaktion“ der Fotosynthese läuft nachts ab.",r:false,e:"Sie braucht ATP und NADPH aus der Lichtreaktion und läuft daher am Tag (Thema 6, 8)."},
+ {t:"Licht ist ein Nährstoff, der in den Zucker eingebaut wird.",r:false,e:"Licht ist Energie, kein Stoff. Seine Energie wird in chemische Energie umgewandelt (Thema 1, 7)."},
+ {t:"Je mehr Licht, desto stärker die Fotosynthese, ohne Grenze.",r:false,e:"Ab der Lichtsättigung limitieren andere Faktoren, z. B. CO₂ oder Temperatur (Thema 3, 10)."},
+ {t:"In Chloroplasten wird ATP nach dem gleichen Prinzip gebildet wie in Mitochondrien.",r:true,e:"Richtig: chemiosmotisch, über einen Protonengradienten und die ATP-Synthase (Thema 7)."}];
+function checkin(){
+ var l=$("#checkin-liste");l.innerHTML="";
+ AUSSAGEN.forEach(function(a,i){var d=document.createElement("div");d.className="aussage";
+  d.innerHTML='<div><b>'+(i+1)+'.</b> '+a.t+'</div><div class="wahl"><button data-w="j">stimmt</button><button data-w="n" class="n">stimmt nicht</button><button data-w="u" class="u">unsicher</button></div>';
+  $$("button",d).forEach(function(b){if(Z.checkin[i]===b.getAttribute("data-w"))b.classList.add("an");b.addEventListener("click",function(){Z.checkin[i]=b.getAttribute("data-w");speichern();$$("button",d).forEach(function(x){x.classList.toggle("an",x===b)});if(Object.keys(Z.checkin).length===AUSSAGEN.length)punkte(10,"checkin","Check-in erledigt");checkout()})});
+  l.appendChild(d)});
+}
+function checkout(){
+ var l=$("#checkout-liste");l.innerHTML="";var name={j:"stimmt",n:"stimmt nicht",u:"unsicher"};
+ AUSSAGEN.forEach(function(a,i){var w=Z.checkin[i],ok=w?((w==="j")===a.r&&w!=="u"):null;var d=document.createElement("div");d.className="aussage";
+  d.innerHTML='<div><b>'+(i+1)+'.</b> '+a.t+'<br><span class="klein">Deine Antwort: <b>'+(w?name[w]:"–")+'</b> · Auflösung: <b>'+(a.r?"stimmt":"stimmt nicht")+'</b>. '+a.e+'</span></div><div style="font-size:1.6rem">'+(ok===null?"❔":ok?"✅":"🔄")+'</div>';l.appendChild(d)});
+}
+
+/* ---------- Kompetenzraster ---------- */
+var KR=["… Blattaufbau und Feinbau des Chloroplasten beschreiben und Struktur und Funktion verknüpfen.","… Angepasstheiten (Stomata, Sonnen-/Schattenblatt) an Standortbedingungen erklären.","… eine Chromatografie durchführen, R<sub>f</sub>-Werte berechnen und Pigmente identifizieren.","… Absorptions- und Wirkungsspektrum unterscheiden und ihren Zusammenhang erklären.","… die lichtabhängigen Reaktionen inkl. chemiosmotischer ATP-Bildung erläutern.","… den Calvin-Zyklus (Fixierung, Reduktion, Regeneration) erläutern.","… den Zusammenhang von Primär- und Sekundärreaktionen stofflich und energetisch erläutern.","… Daten zur Abhängigkeit der Fotosyntheserate von abiotischen Faktoren analysieren."];
+function raster(id,feld,mitVorher){
+ var t=$(id);t.innerHTML='<tr><th>Ich kann …</th>'+(mitVorher?'<th>vorher</th>':'')+'<th>1</th><th>2</th><th>3</th><th>4</th></tr>';
+ KR.forEach(function(k,i){var tr=document.createElement("tr");var h='<td>'+k+'</td>';if(mitVorher)h+='<td>'+(Z.krv[i]||"–")+'</td>';
+  for(var n=1;n<=4;n++)h+='<td><button data-n="'+n+'" aria-label="Stufe '+n+'" class="'+(Z[feld][i]==n?"an":"")+'">'+n+'</button></td>';
+  tr.innerHTML=h;$$("button",tr).forEach(function(b){b.addEventListener("click",function(){Z[feld][i]=+b.getAttribute("data-n");speichern();$$("button",tr).forEach(function(x){x.classList.toggle("an",x===b)});if(feld==="krv")raster("#kr-nachher","krn",true)})});t.appendChild(tr)});
+}
+
+/* ---------- Quiz ---------- */
+var Q={
+ q1:[["Woher stammt der größte Teil der Trockenmasse einer Pflanze?",["aus den Mineralstoffen des Bodens","aus dem CO₂ der Luft","aus dem Wasser","aus dem Licht"],1,"Die C-Atome aller organischen Stoffe stammen aus dem CO₂. Licht liefert nur Energie."],
+  ["Welche Aussage über Pflanzen trifft zu?",["Sie betreiben nur Fotosynthese.","Sie atmen nur nachts.","Sie betreiben Tag und Nacht Zellatmung.","Sie geben nie CO₂ ab."],2,"Zellatmung läuft ständig. Am Tag überwiegt meist die Fotosynthese."],
+  ["Welche Energieumwandlung findet bei der Fotosynthese statt?",["chemische Energie → Licht","Lichtenergie → chemische Energie","Wärme → chemische Energie","Licht → Materie"],1,"Licht wird nicht zu Materie. Seine Energie wird in chemischen Bindungen gespeichert."]],
+ q2:[["Wo findet im Laubblatt die meiste Fotosynthese statt?",["obere Epidermis","Palisadengewebe","Schwammgewebe","Leitbündel"],1,"Die Palisadenzellen liegen direkt unter der Epidermis und haben die meisten Chloroplasten."],
+  ["Welche Struktur trennt im Chloroplasten zwei Reaktionsräume voneinander?",["das Stärkekorn","die Thylakoidmembran","die Ribosomen","die DNA"],1,"Sie trennt Thylakoidinnenraum und Stroma (Kompartimentierung)."],
+  ["Ein panaschiertes Blatt wird belichtet und mit Iod getestet. Was zeigt sich?",["Stärke nur in den weißen Bereichen","Stärke im ganzen Blatt","Stärke nur in den grünen Bereichen","gar keine Stärke"],2,"Nur chlorophyllhaltige Bereiche betreiben Fotosynthese."]],
+ q3:[["Was passiert bei Wassermangel am Tag?",["Die Stomata öffnen sich weiter.","Die Stomata schließen sich, und die CO₂-Aufnahme sinkt.","Die Fotosynthese steigt.","Die Kutikula löst sich auf."],1,"Schutz vor Austrocknung, auf Kosten der Fotosynthese."],
+  ["Schattenblätter haben im Vergleich zu Sonnenblättern …",["mehr Palisadenschichten.","einen niedrigeren Lichtkompensationspunkt.","eine höhere maximale Fotosyntheserate.","eine dickere Kutikula."],1,"Wenig atmendes Gewebe: Sie kommen schon mit wenig Licht ins Plus."],
+  ["Sonnen- und Schattenblätter desselben Baumes sind …",["verschiedene Arten.","Mutationen.","Modifikationen (umweltbedingte Ausprägungen).","unterschiedlich alt."],2,"Gleiche Gene, unterschiedliche Lichtbedingungen während der Entwicklung."]],
+ q4:[["Ein R<sub>f</sub>-Wert von 0,95 bedeutet:",["Der Stoff bleibt am Start.","Der Stoff wandert fast mit der Laufmittelfront.","Der Stoff ist sehr polar.","Der Versuch ist misslungen."],1,"R<sub>f</sub> = Laufstrecke Stoff ÷ Laufstrecke Front."],
+  ["Warum zieht man die Startlinie mit Bleistift?",["Er ist leichter zu radieren.","Tinte würde sich im Laufmittel lösen und mitwandern.","Bleistift beschleunigt die Trennung.","Das ist egal."],1,"Graphit ist im Laufmittel unlöslich."],
+  ["Warum werden Blätter im Herbst gelb?",["Carotinoide werden neu gebildet.","Chlorophyll wird abgebaut, die schon vorhandenen Carotinoide werden sichtbar.","Das Blatt trocknet aus.","Licht bleicht das Chlorophyll."],1,"Die DC zeigt Carotinoide auch in grünen Blättern."]],
+ q5:[["Das Wirkungsspektrum zeigt …",["die Absorption einer Pigmentlösung.","die Fotosyntheserate in Abhängigkeit von der Wellenlänge.","die Farben des Sonnenlichts.","die Laufstrecken in der DC."],1,"Gemessen an der lebenden Pflanze, z. B. über die O₂-Freisetzung."],
+  ["Blätter sehen grün aus, weil Chlorophyll …",["grünes Licht besonders stark absorbiert.","grünes Licht kaum absorbiert.","grünes Licht aussendet.","nur grünes Licht durchlässt."],1,"Das nicht absorbierte grüne Licht wird reflektiert oder durchgelassen."],
+  ["Welche Funktion haben Carotinoide?",["Sie speichern Glucose.","Sie absorbieren Licht im blaugrünen Bereich und geben die Energie an Chlorophyll weiter.","Sie öffnen die Stomata.","Sie bilden ATP."],1,"Akzessorische Pigmente, außerdem Schutz vor Lichtschäden."]],
+ q6:[["Woher stammt der Sauerstoff der Fotosynthese?",["aus CO₂","aus Glucose","aus Wasser","aus der Luft"],2,"Hill-Reaktion: O₂ entsteht ohne CO₂."],
+  ["Warum sind Primärreaktionen kaum temperaturabhängig?",["Sie laufen im Stroma ab.","Sie sind fotochemische Reaktionen.","Sie brauchen kein Wasser.","Sie laufen nur nachts ab."],1,"Lichtabsorption hängt nicht von der Temperatur ab, Enzymreaktionen schon."],
+  ["Was liefern die Primärreaktionen an die Sekundärreaktionen?",["CO₂ und H₂O","ATP und NADPH + H⁺","Glucose und O₂","ADP und NADP⁺"],1,"ADP + P und NADP⁺ fließen zurück."]],
+ q7:[["Welche Gleichung beschreibt die Fotolyse?",["CO₂ → C + O₂","2 H₂O → O₂ + 4 H⁺ + 4 e⁻","NADP⁺ + 2 e⁻ → NADPH","ADP + P → ATP"],1,"Die Elektronen ersetzen die vom Fotosystem II abgegebenen Elektronen."],
+  ["Wer ist der letzte Elektronenakzeptor der Lichtreaktion?",["O₂","CO₂","NADP⁺","ATP"],2,"In der Atmungskette ist es O₂, hier NADP⁺."],
+  ["Was treibt die ATP-Synthase im Chloroplasten an?",["Licht direkt","Protonen, die aus dem Thylakoidinnenraum ins Stroma strömen","Glucose","NADPH"],1,"Chemiosmotische ATP-Bildung."]],
+ q8:[["Was katalysiert die Rubisco?",["PGS → PGA","CO₂ + RuBP → 2 PGS","Glucose → Stärke","ADP → ATP"],1,"Die Fixierung, der Eintritt des Kohlenstoffs in den Zyklus."],
+  ["Wozu dient die Regeneration?",["Sie bildet Glucose.","Sie stellt den CO₂-Akzeptor RuBP wieder bereit.","Sie bildet ATP.","Sie setzt O₂ frei."],1,"Recyclingprinzip: Ohne RuBP stoppt die Fixierung."],
+  ["Was wird für ein Glucosemolekül verbraucht?",["6 CO₂, 18 ATP, 12 NADPH + H⁺","6 CO₂, 12 ATP, 12 NADPH + H⁺","1 CO₂, 3 ATP, 2 NADPH","6 CO₂, 36 ATP"],0,"12 ATP für die Reduktion + 6 ATP für die Regeneration."]],
+ q9:[["Isoliertes Stroma + CO₂ + ATP + NADPH im Dunkeln:",["Es entsteht nichts.","Es entsteht Glucose.","Es entsteht O₂.","Es entsteht ATP."],1,"Die Sekundärreaktionen brauchen nur die Produkte der Lichtreaktion."],
+  ["Belichtete Thylakoide ohne NADP⁺:",["viel O₂","kaum O₂, weil der Elektronenakzeptor fehlt","Glucose","ATP und Glucose"],1,"Ohne Akzeptor staut sich der Elektronenfluss."],
+  ["Das ATP der Lichtreaktion wird überwiegend …",["an die Mitochondrien abgegeben.","im Calvin-Zyklus verbraucht.","in den Wurzeln genutzt.","gespeichert."],1,"Für die übrige Zelle liefert die Zellatmung ATP."]],
+ q10:[["Was gilt am Lichtkompensationspunkt?",["Die Fotosynthese ist maximal.","Bruttofotosynthese = Zellatmung","Es findet keine Fotosynthese statt.","Die Stomata sind geschlossen."],1,"Die Nettofotosynthese ist null."],
+  ["Was ist der limitierende Faktor?",["der Faktor mit dem höchsten Wert","der Faktor, der am weitesten vom Optimum entfernt ist","immer das Licht","immer die Temperatur"],1,"Nur seine Erhöhung steigert die Rate (Fassmodell)."],
+  ["Starklicht, 420 ppm CO₂, 25 °C: Mehr Licht steigert die Rate nicht. Was hilft am ehesten?",["CO₂ erhöhen","noch mehr Licht","auf 45 °C heizen","nachts heizen"],0,"Bei Lichtsättigung ist meist CO₂ limitierend."]],
+ final:[["Wo findet der Calvin-Zyklus statt?",["Thylakoidmembran","Stroma","Mitochondrium","Cytoplasma"],1,""],
+  ["Welche Pigmente identifizierst du mit der DC aus Spinat?",["nur Chlorophyll a","Chlorophyll a, b und Carotinoide","nur Carotin","Anthocyane"],1,""],
+  ["Was zeigt der Engelmann-Versuch?",["O₂ stammt aus Wasser","Die Fotosyntheserate ist bei Blau- und Rotlicht am höchsten.","Rubisco ist langsam","Stärke entsteht im Licht"],1,""],
+  ["Was ist für die chemiosmotische ATP-Bildung entscheidend?",["ein Protonengradient über eine Membran","Glucose","CO₂","Licht direkt an der ATP-Synthase"],0,""],
+  ["Was passiert im Calvin-Zyklus kurz nach dem Abschalten des Lichts?",["RuBP steigt, PGS fällt","PGS steigt, RuBP fällt","beide steigen","nichts ändert sich"],1,"Ohne ATP/NADPH staut sich PGS, RuBP wird nicht regeneriert."],
+  ["Warum braucht die Pflanze für 6 O₂ zwölf H₂O?",["6 H₂O sind Reserve","Alle O-Atome des O₂ stammen aus dem Wasser, je 2 H₂O pro O₂","CO₂ liefert H","wegen der Atmung"],1,""],
+  ["Welche Aussage zum Sonnenblatt stimmt?",["dünner als das Schattenblatt","mehrere Palisadenschichten, hohe maximale Fotosyntheserate","niedriger Lichtkompensationspunkt","keine Kutikula"],1,""],
+  ["Ein Ansatz mit Weißlicht im Engelmann-Versuch ist …",["überflüssig","die Kontrolle","der Hauptversuch","ein Fehler"],1,""],
+  ["Die Temperatur beeinflusst bei Starklicht vor allem …",["die Lichtabsorption","die Enzyme der Sekundärreaktionen","die Fotolyse","die Pigmentfarbe"],1,""],
+  ["Was ist die Nettofotosynthese?",["Brutto + Atmung","Brutto − Atmung","nur die Atmung","nur die O₂-Produktion im Dunkeln"],1,""],
+  ["Welcher Faktor wirkt meist indirekt über die Stomata?",["Licht","Wasser","CO₂","Temperatur"],1,""],
+  ["Welche Basiskonzept-Aussage passt zur Fotosynthese?",["Kompartimentierung ermöglicht gegenläufige Prozesse in einer Zelle","Vererbung erfolgt über Plasmide","Reize werden in Aktionspotenziale umgewandelt","Populationen wachsen logistisch"],0,""]]
+};
+function quiz(box){
+ var id=box.getAttribute("data-quiz"),fr=Q[id];if(!fr)return;var richtig=0,beantwortet=0;
+ box.innerHTML='<h3>'+(id==="final"?"":"🧠 Kurz-Check")+'</h3>';
+ fr.forEach(function(f,i){var d=document.createElement("div");d.className="frage";d.innerHTML='<b>'+(i+1)+'. '+f[0]+'</b><div class="opts"></div><div class="fb"></div>';
+  var o=$(".opts",d),fb=$(".fb",d);
+  f[1].forEach(function(t,j){var b=document.createElement("button");b.innerHTML=t;b.addEventListener("click",function(){if(d.dataset.fertig)return;d.dataset.fertig=1;beantwortet++;
+   if(j===f[2]){b.classList.add("richtig");richtig++;fb.innerHTML="✅ Richtig! "+f[3]}else{b.classList.add("falsch");o.children[f[2]].classList.add("richtig");fb.innerHTML="❌ Leider nicht. "+f[3]}
+   fb.classList.add("zeigen");if(beantwortet===fr.length){var e=document.createElement("div");e.className="ergebnis";e.textContent=richtig+" von "+fr.length+" richtig "+(richtig===fr.length?"🌟":"");box.appendChild(e);punkte(richtig*(id==="final"?3:5),"quiz-"+id,"Quiz")}});o.appendChild(b)});
+  box.appendChild(d)});
+}
+
+/* ---------- Externe Medien (Zwei-Klick) ---------- */
+$$(".extern").forEach(function(x){var b=document.createElement("button");b.className="btn klein";b.textContent=x.getAttribute("data-typ")==="video"?"▶ Video laden":"🖼 Bild laden";
+ var hin=document.createElement("p");hin.className="quelle";hin.innerHTML="Beim Laden wird eine Verbindung zu "+(x.getAttribute("data-typ")==="video"?"YouTube (ohne Cookies, youtube-nocookie.com)":"Wikimedia Commons")+" hergestellt.";
+ x.appendChild(b);x.appendChild(hin);
+ b.addEventListener("click",function(){var src=x.getAttribute("data-src"),q=x.getAttribute("data-quelle")||"";
+  if(x.getAttribute("data-typ")==="video")x.innerHTML='<iframe src="'+src+'" title="Video" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe><p class="quelle">'+q+'</p>';
+  else x.innerHTML='<img src="'+src+'" alt="'+(x.getAttribute("data-alt")||"")+'"><p class="quelle">'+q+'</p>'})});
+
+/* ---------- Klausur-Lösungen freischalten ---------- */
+$$(".fertig-check").forEach(function(c){c.addEventListener("change",function(){var d=document.getElementById(c.getAttribute("data-ziel"));d.hidden=!c.checked;if(c.checked)punkte(15,"klausur-"+c.getAttribute("data-ziel"),"Übungsklausur bearbeitet")})});
+
+/* ---------- SIM Glasglocke ---------- */
+(function(){
+ var an={pflanze:false,tier:false,kerze:false,licht:true},lauf=null;
+ $$("#glocke-wahl .toggle").forEach(function(b){b.addEventListener("click",function(){if(lauf)return;var o=b.getAttribute("data-o");an[o]=!an[o];b.classList.toggle("an",an[o]);if(o==="licht")b.textContent=an.licht?"💡 Licht an":"🌑 Licht aus";zeichne(21,4,0)})});
+ function zeichne(o2,co2,h,status){
+  var g=$("#glocke-inhalt");g.innerHTML="";var x=95;
+  if(an.pflanze){el("text",{x:x,y:185,"font-size":56},g,"🌱");x+=60}
+  if(an.tier){el("text",{x:x,y:185,"font-size":44,opacity:status&&status.tier?0.35:1},g,"🐭");x+=55}
+  if(an.kerze){el("text",{x:x,y:185,"font-size":48},g,"🕯️");if(!(status&&status.kerzeAus))el("text",{x:x+14,y:132,"font-size":22},g,"🔥")}
+  $("#glocke-lampe").style.opacity=an.licht?1:.15;
+  $("#g-o2").value=o2;$("#g-o2t").textContent=o2.toFixed(1)+" %";$("#g-co2").value=co2;$("#g-co2t").textContent=co2.toFixed(1);$("#g-zeit").value=h;$("#g-zeitt").textContent=h+" h";
+ }
+ zeichne(21,4,0);
+ $("#glocke-start").addEventListener("click",function(){
+  if(lauf)return;if(!an.pflanze&&!an.tier&&!an.kerze){$("#g-text").textContent="Stelle mindestens ein Objekt unter die Glocke.";return}
+  var o2=21,co2=4,h=0,st={kerzeAus:false,tier:false},log=[];
+  lauf=setInterval(function(){h++;var d=0;
+   if(an.pflanze)d+=an.licht?3:-0.5;
+   if(an.tier&&!st.tier)d-=1.5;
+   if(an.kerze&&!st.kerzeAus)d-=4;
+   o2=Math.max(0,Math.min(30,o2+d));co2=Math.max(0,Math.min(30,co2-d));
+   if(an.kerze&&!st.kerzeAus&&o2<16){st.kerzeAus=true;log.push("Die Kerze erlischt nach "+h+" h.")}
+   if(an.tier&&!st.tier&&o2<14){st.tier=true;log.push("Nach "+h+" h zeigt das Tier Atemnot, der Versuch wird abgebrochen (Tierschutz!).")}
+   zeichne(o2,co2,h,st);
+   if(h>=10||(st.tier&&an.tier)){clearInterval(lauf);lauf=null;
+    var f=log.join(" ");if(!f)f=d>0?"Der O₂-Anteil steigt, die belichtete Pflanze gibt mehr O₂ ab, als verbraucht wird.":d<0?"Der O₂-Anteil sinkt stetig.":"Die Werte bleiben stabil: Produktion und Verbrauch gleichen sich aus.";
+    if(an.pflanze&&!an.licht)f+=" Im Dunkeln verbraucht auch die Pflanze O₂ (Zellatmung).";
+    $("#g-text").textContent=f;Z.glocke=(Z.glocke||0)+1;speichern();if(Z.glocke>=4)punkte(10,"glocke","4 Ansätze untersucht")}
+  },350);
+ });
+})();
+
+/* ---------- SIM Blattquerschnitt ---------- */
+(function(){
+ var s=$("#blatt-svg"),info=$("#blatt-info");
+ var I={kut:["Kutikula","Wachsschicht auf der Epidermis: Schutz vor Verdunstung, durchsichtig für Licht."],
+  oep:["Obere Epidermis","Einschichtig, lückenlos, ohne Chloroplasten: Schutz, lässt Licht hindurch."],
+  pal:["Palisadengewebe","Lang gestreckte, dicht stehende Zellen mit sehr vielen Chloroplasten: Hauptort der Fotosynthese."],
+  sch:["Schwammgewebe","Lockere Zellen mit großen Interzellularen: Gasaustausch (CO₂ hinein, O₂ und Wasserdampf hinaus), große innere Oberfläche."],
+  lb:["Leitbündel","Xylem (oben) bringt Wasser und Mineralstoffe, Phloem (unten) transportiert Fotosyntheseprodukte ab."],
+  uep:["Untere Epidermis","Schutzgewebe mit vielen Spaltöffnungen."],
+  sto:["Spaltöffnung (Stoma)","Zwei Schließzellen (mit Chloroplasten) regulieren die Öffnung: Gasaustausch und Transpiration."],
+  int:["Interzellulare","Luftgefüllte Räume: Hier diffundiert CO₂ zu den Zellen."]};
+ function g(k){var gr=el("g",{"data-k":k,style:"cursor:pointer"},s);gr.addEventListener("click",function(){info.innerHTML="<b>"+I[k][0]+":</b> "+I[k][1];$$("[data-k]",s).forEach(function(x){x.style.opacity=x===gr?1:.55});Z.blatt=Z.blatt||{};Z.blatt[k]=1;speichern();if(Object.keys(Z.blatt).length>=7)punkte(5,"blatt","Alle Gewebe erkundet")});return gr}
+ var it=g("int");el("rect",{x:20,y:150,width:660,height:130,fill:"#f3fbff"},it);
+ var k=g("kut");el("rect",{x:20,y:14,width:660,height:7,rx:3,fill:"#f2e48a"},k);el("rect",{x:20,y:302,width:660,height:6,rx:3,fill:"#f2e48a"},k);
+ var o=g("oep");for(var x=20;x<680;x+=44)el("rect",{x:x,y:21,width:44,height:28,fill:"#eef8e8",stroke:"#9cc89a"},o);
+ var p=g("pal");for(x=22;x<676;x+=30){el("rect",{x:x,y:52,width:27,height:96,rx:10,fill:"#cdeebf",stroke:"#5fae63"},p);for(var y=60;y<142;y+=13)el("circle",{cx:x+8+(y%2)*10,cy:y,r:4.5,fill:"#2e9e5b"},p)}
+ var sc=g("sch");var pos=[[45,175],[100,200],[60,240],[150,170],[180,235],[240,190],[275,250],[430,180],[470,240],[520,190],[560,250],[600,180],[650,230],[120,262],[620,268]];
+ pos.forEach(function(q,i){el("ellipse",{cx:q[0],cy:q[1],rx:26+(i%3)*4,ry:18+(i%2)*4,fill:"#dff3d2",stroke:"#7fbf7a"},sc);el("circle",{cx:q[0]-6,cy:q[1]-3,r:4,fill:"#2e9e5b"},sc);el("circle",{cx:q[0]+8,cy:q[1]+4,r:4,fill:"#2e9e5b"},sc)});
+ var l=g("lb");el("ellipse",{cx:350,cy:215,rx:58,ry:50,fill:"#f2ead6",stroke:"#b59a5c","stroke-width":2},l);for(var a=0;a<7;a++)el("circle",{cx:322+a*9,cy:200,r:6,fill:"#b48cd6",stroke:"#7a4fa5"},l);for(a=0;a<6;a++)el("circle",{cx:326+a*9,cy:235,r:4,fill:"#9fd0e8",stroke:"#4f8fb0"},l);
+ el("text",{x:350,y:190,"font-size":10,"text-anchor":"middle",fill:"#5a3a8a"},l,"Xylem");el("text",{x:350,y:256,"font-size":10,"text-anchor":"middle",fill:"#2f6f90"},l,"Phloem");
+ var u=g("uep");for(x=20;x<680;x+=44){if(x>=460&&x<548)continue;el("rect",{x:x,y:280,width:44,height:22,fill:"#eef8e8",stroke:"#9cc89a"},u)}
+ var st=g("sto");el("ellipse",{cx:485,cy:291,rx:22,ry:11,fill:"#7ccf6f",stroke:"#2e7d32","stroke-width":2},st);el("ellipse",{cx:523,cy:291,rx:22,ry:11,fill:"#7ccf6f",stroke:"#2e7d32","stroke-width":2},st);el("rect",{x:503,y:286,width:4,height:10,fill:"#335"},st);
+ el("path",{d:"M505 330 L505 300",stroke:"#555","stroke-width":2,"marker-end":"url(#pfeil)"},s);el("text",{x:512,y:326,"font-size":11,fill:"#333"},s,"CO₂");
+})();
+
+/* ---------- SIM Stoma ---------- */
+(function(){
+ var L=$("#st-licht"),W=$("#st-wasser");
+ function ell(cx,cy,rx,ry){return "M"+(cx-rx)+" "+cy+" a"+rx+" "+ry+" 0 1 0 "+(2*rx)+" 0 a"+rx+" "+ry+" 0 1 0 "+(-2*rx)+" 0"}
+ function upd(){var l=+L.value,w=+W.value;$("#st-licht-o").textContent=l+" %";$("#st-wasser-o").textContent=w+" %";
+  var o=w<30?0:(l/100)*Math.min(1,(w-30)/50);
+  $("#sz-l").setAttribute("d",ell(150-(24+o*14),110,26,58));$("#sz-r").setAttribute("d",ell(150+(24+o*14),110,26,58));$("#spalt").setAttribute("rx",2+o*14);
+  var g=$("#stoma-pfeile");g.innerHTML="";
+  if(o>0.05){el("text",{x:28,y:30,"font-size":13+o*8,"font-weight":800,fill:"#555"},g,"CO₂ ↓");el("text",{x:205,y:30,"font-size":13+o*8,"font-weight":800,fill:"#2a6fb0"},g,"H₂O ↑")}
+  var t="Öffnungsweite: "+Math.round(o*100)+" %. ";
+  if(w<30)t+="Wassermangel: Die Schließzellen erschlaffen, der Spalt bleibt zu, auch bei Licht. Wenig CO₂, kaum Fotosynthese.";
+  else if(l<10)t+="Dunkelheit: Die Spaltöffnungen sind geschlossen.";
+  else if(o>0.6)t+="Weit offen: viel CO₂ für die Fotosynthese, aber auch hoher Wasserverlust.";
+  else t+="Teilweise offen: Kompromiss zwischen CO₂-Aufnahme und Wasserverlust.";
+  $("#stoma-text").textContent=t}
+ L.addEventListener("input",upd);W.addEventListener("input",upd);upd();
+})();
+
+/* ---------- Sonnen-/Schattenblatt + Lichtkurven ---------- */
+(function(){
+ function blatt(g,sonne){var w=190,y=0;
+  el("rect",{x:0,y:y,width:w,height:sonne?6:3,fill:"#f2e48a"},g);y+=sonne?6:3;
+  for(var x=0;x<w;x+=24)el("rect",{x:x,y:y,width:24,height:14,fill:"#eef8e8",stroke:"#9cc89a"},g);y+=14;
+  var lagen=sonne?2:1,hh=sonne?40:26;
+  for(var la=0;la<lagen;la++){for(x=1;x<w-2;x+=13){el("rect",{x:x,y:y,width:12,height:hh,rx:5,fill:"#cdeebf",stroke:"#5fae63"},g);for(var c=y+6;c<y+hh-3;c+=8)el("circle",{cx:x+6,cy:c,r:2.6,fill:"#2e9e5b"},g)}y+=hh+2}
+  var sh=sonne?38:44;for(x=10;x<w;x+=34)el("ellipse",{cx:x,cy:y+sh/2,rx:13,ry:sonne?9:10,fill:"#dff3d2",stroke:"#7fbf7a"},g);y+=sh;
+  for(x=0;x<w;x+=24)el("rect",{x:x,y:y,width:24,height:12,fill:"#eef8e8",stroke:"#9cc89a"},g);y+=12;
+  el("rect",{x:0,y:y,width:w,height:sonne?5:3,fill:"#f2e48a"},g);
+  el("text",{x:w/2,y:y+20,"text-anchor":"middle","font-size":11,fill:"#555"},g,sonne?"dick, 2 Palisadenschichten":"dünn, 1 Palisadenschicht");
+ }
+ blatt($("#sonnenblatt"),true);blatt($("#schattenblatt"),false);
+ var s=$("#licht-svg"),X=function(l){return 50+l*0.45},Y=function(p){return 240-(p+3)*(220/25)};
+ function sun(l){return 20*(1-Math.exp(-0.004*l))-2}function sha(l){return 8*(1-Math.exp(-0.012*l))-0.5}
+ el("line",{x1:50,y1:Y(0),x2:500,y2:Y(0),stroke:"#999"},s);el("line",{x1:50,y1:20,x2:50,y2:240,stroke:"#333"},s);el("line",{x1:50,y1:240,x2:500,y2:240,stroke:"#333"},s);
+ for(var l=0;l<=1000;l+=200){el("text",{x:X(l),y:256,"font-size":10,"text-anchor":"middle"},s,l)}for(var p=0;p<=20;p+=5){el("text",{x:44,y:Y(p)+3,"font-size":10,"text-anchor":"end"},s,p)}
+ el("text",{x:275,y:274,"font-size":11,"text-anchor":"middle"},s,"Lichtintensität");el("text",{x:12,y:130,"font-size":11,transform:"rotate(-90 12 130)","text-anchor":"middle"},s,"Nettofotosynthese");
+ function pfad(f){var d="";for(var l=0;l<=1000;l+=10)d+=(l?"L":"M")+X(l).toFixed(1)+" "+Y(f(l)).toFixed(1);return d}
+ el("path",{d:pfad(sun),stroke:"#e0672f","stroke-width":3,fill:"none"},s);el("path",{d:pfad(sha),stroke:"#4a6cff","stroke-width":3,fill:"none"},s);
+ el("text",{x:440,y:Y(18.5),"font-size":12,fill:"#e0672f","font-weight":800},s,"Sonnenblatt");el("text",{x:430,y:Y(8.8),"font-size":12,fill:"#4a6cff","font-weight":800},s,"Schattenblatt");
+ var lin=el("line",{x1:0,y1:20,x2:0,y2:240,stroke:"#ff5fa2","stroke-width":2,"stroke-dasharray":"4 3"},s);
+ var r=$("#li-l");function upd(){var v=+r.value;$("#li-o").textContent=v;lin.setAttribute("x1",X(v));lin.setAttribute("x2",X(v));var a=sun(v),b=sha(v);
+  $("#li-text").textContent="Bei "+v+": Sonnenblatt "+a.toFixed(1)+", Schattenblatt "+b.toFixed(1)+" → "+(Math.abs(a-b)<0.15?"etwa gleich.":(a>b?"Das Sonnenblatt ist im Vorteil.":"Das Schattenblatt ist im Vorteil."))}
+ r.addEventListener("input",upd);upd();
+})();
+
+/* ---------- SIM DC ---------- */
+(function(){
+ var c=$("#dc-canvas"),x=c.getContext("2d"),pk=30,start=360,front=10,prog=0,an=null;
+ var B=[{n:"gelb",f:"#e8c62a",d:0.9,p:"Lutein (Xanthophyll)",rf:0.09},{n:"gelbgrün",f:"#9fbf3a",d:1.7,p:"Chlorophyll b",rf:0.17},{n:"blaugrün",f:"#2f8f6a",d:3.3,p:"Chlorophyll a",rf:0.33},{n:"grau",f:"#8a8f86",d:5.0,p:"Phäophytin (Abbauprodukt)",rf:0.5},{n:"orange-gelb",f:"#f2a01a",d:9.6,p:"Carotin",rf:0.96}];
+ function draw(){x.clearRect(0,0,300,420);x.fillStyle="#eef6ff";x.fillRect(70,330,160,80);
+  x.fillStyle="#fbfbf7";x.strokeStyle="#bbb";x.fillRect(90,20,120,385);x.strokeRect(90,20,120,385);
+  var fy=start-front*pk*prog;x.fillStyle="rgba(170,200,255,.25)";x.fillRect(90,fy,120,405-fy);
+  x.strokeStyle="#777";x.beginPath();x.moveTo(92,start);x.lineTo(208,start);x.stroke();
+  if(prog>0.02){x.strokeStyle="#5a8fd6";x.setLineDash([4,3]);x.beginPath();x.moveTo(92,fy);x.lineTo(208,fy);x.stroke();x.setLineDash([])}
+  if(prog<0.03){x.fillStyle="#1f6b35";x.fillRect(100,start-4,100,6)}
+  B.forEach(function(b){if(prog<0.03)return;var y=start-b.d*pk*prog;x.fillStyle=b.f;x.globalAlpha=.85;x.fillRect(100,y-3,100,6);x.globalAlpha=1});
+  x.fillStyle="#333";x.font="10px sans-serif";x.strokeStyle="#333";x.beginPath();x.moveTo(60,start);x.lineTo(60,start-11*pk);x.stroke();
+  for(var i=0;i<=11;i++){var yy=start-i*pk;x.beginPath();x.moveTo(52,yy);x.lineTo(60,yy);x.stroke();x.fillText(i,38,yy+3);for(var j=1;j<10&&i<11;j++){var y2=yy-j*pk/10;x.beginPath();x.moveTo(j==5?55:57,y2);x.lineTo(60,y2);x.stroke()}}
+  x.fillText("cm",36,start-11*pk-6);x.fillText("Start",215,start+3);if(prog>0.02)x.fillText("Front",215,fy+3);
+ }
+ draw();
+ $("#dc-start").addEventListener("click",function(){if(an||prog>=1)return;$("#dc-status").textContent="Das Laufmittel steigt auf …";an=setInterval(function(){prog=Math.min(1,prog+0.012);draw();if(prog>=1){clearInterval(an);an=null;$("#dc-status").textContent="Fertig! Front markiert. Jetzt auswerten.";aus()}},50)});
+ $("#dc-reset").addEventListener("click",function(){clearInterval(an);an=null;prog=0;draw();$("#dc-auswertung").style.display="none";$("#dc-status").textContent="Die Platte steht in der Trennkammer. Starte das Laufmittel."});
+ function aus(){$("#dc-auswertung").style.display="block";var t=$("#dc-tab");$$("tr",t).slice(1).forEach(function(r){r.remove()});
+  B.slice().reverse().forEach(function(b,i){var tr=document.createElement("tr");tr.innerHTML='<td><span style="display:inline-block;width:1rem;height:.7rem;background:'+b.f+';border-radius:3px"></span> '+b.n+'</td><td><input type="number" step="0.1" min="0" max="10" style="width:4.5rem" aria-label="Strecke"></td><td><input type="number" step="0.01" min="0" max="1" style="width:4.5rem" aria-label="Rf"></td><td class="klein"></td>';tr._b=b;t.appendChild(tr)})}
+ $("#dc-pruefen").addEventListener("click",function(){var ok=0;$$("#dc-tab tr").slice(1).forEach(function(tr){var b=tr._b,i=$$("input",tr),d=parseFloat((i[0].value||"").replace(",",".")),r=parseFloat((i[1].value||"").replace(",","."));
+  var g=Math.abs(d-b.d)<=0.25&&Math.abs(r-b.rf)<=0.03;tr.lastChild.innerHTML=g?"✅ "+b.p:(isNaN(d)||isNaN(r)?"…":"❌ nochmal messen");if(g)ok++});
+  if(ok===5)punkte(15,"dc","Chromatogramm ausgewertet")});
+})();
+
+/* ---------- Spektren ---------- */
+function gs(l,m,sd){return Math.exp(-0.5*Math.pow((l-m)/sd,2))}
+function cha(l){return 0.9*gs(l,430,14)+0.3*gs(l,410,12)+0.78*gs(l,662,11)+0.12*gs(l,615,15)}
+function chb(l){return 0.93*gs(l,455,13)+0.2*gs(l,430,12)+0.6*gs(l,643,10)}
+function car(l){return l>530?0:0.72*gs(l,450,15)+0.7*gs(l,480,13)+0.4*gs(l,422,13)}
+function wroh(l){return 0.5*cha(l)+0.35*chb(l)+0.3*car(l)+0.42*gs(l,672,16)}
+var WMAX=0;for(var _l=400;_l<=700;_l++)WMAX=Math.max(WMAX,wroh(_l));
+function wirk(l){return Math.min(1,wroh(l)/WMAX*0.88+0.1)}
+(function(){
+ var s=$("#spek-svg"),X=function(l){return 40+(l-400)*(500/300)},Y=function(v){return 240-v*215};
+ var defs=el("defs",{},s),lg=el("linearGradient",{id:"regenb"},defs);[["0","#5b2a9a"],["0.17","#3d4fd9"],["0.33","#1fa0d8"],["0.45","#30b04a"],["0.6","#d8d81f"],["0.72","#f2a01a"],["0.85","#e6401f"],["1","#a01818"]].forEach(function(q){el("stop",{offset:q[0],"stop-color":q[1]},lg)});
+ el("rect",{x:40,y:250,width:500,height:12,fill:"url(#regenb)",rx:3},s);
+ el("line",{x1:40,y1:20,x2:40,y2:240,stroke:"#333"},s);el("line",{x1:40,y1:240,x2:540,y2:240,stroke:"#333"},s);
+ for(var l=400;l<=700;l+=50)el("text",{x:X(l),y:278,"font-size":10,"text-anchor":"middle"},s,l);el("text",{x:290,y:294,"font-size":11,"text-anchor":"middle"},s,"Wellenlänge (nm)");
+ el("text",{x:14,y:130,"font-size":11,transform:"rotate(-90 14 130)","text-anchor":"middle"},s,"Absorption / Wirkung (rel.)");
+ var lampe=el("path",{fill:"rgba(255,95,162,.18)",stroke:"none"},s);
+ function pf(f){var d="";for(var l=400;l<=700;l+=2)d+=(l>400?"L":"M")+X(l).toFixed(1)+" "+Y(f(l)).toFixed(1);return d}
+ var K={cha:el("path",{d:pf(cha),stroke:"#2f8f6a","stroke-width":3,fill:"none"},s),chb:el("path",{d:pf(chb),stroke:"#9fbf3a","stroke-width":3,fill:"none"},s),car:el("path",{d:pf(car),stroke:"#f2a01a","stroke-width":3,fill:"none"},s),wirk:el("path",{d:pf(wirk),stroke:"#222","stroke-width":3,"stroke-dasharray":"7 5",fill:"none"},s)};
+ var an={cha:1,chb:1,car:0,wirk:0},lq=null;
+ var LQ={pink:function(l){return gs(l,450,10)*0.7+gs(l,660,10)},gruen:function(l){return gs(l,530,14)},weiss:function(l){return 0.45+0.35*gs(l,450,12)+0.5*gs(l,570,55)}};
+ function upd(){for(var k in K)K[k].style.display=an[k]?"":"none";
+  if(lq){var f=LQ[lq],mx=0;for(var l=400;l<=700;l++)mx=Math.max(mx,f(l));var d="M"+X(400)+" "+Y(0);for(l=400;l<=700;l+=2)d+="L"+X(l)+" "+Y(f(l)/mx*0.95);d+="L"+X(700)+" "+Y(0)+"Z";lampe.setAttribute("d",d);
+   lampe.setAttribute("fill",lq==="pink"?"rgba(255,95,162,.22)":lq==="gruen"?"rgba(48,176,74,.22)":"rgba(200,200,120,.25)");
+   var a=0,b=0;for(l=400;l<=700;l++){a+=f(l)*wirk(l);b+=f(l)}
+   $("#spek-text").innerHTML="Lichtquelle <b>"+({pink:"Rheingrün (Rot + Blau)",gruen:"grüne LED",weiss:"Weißlicht"})[lq]+"</b>: Fotosynthese-Wirksamkeit des Lichts ≈ <b>"+Math.round(a/b*100)+" %</b> (gewichtet mit dem Wirkungsspektrum).";punkte(5,"spek-"+lq,"Lichtquelle getestet")}
+  else{lampe.setAttribute("d","");$("#spek-text").textContent="Vergleiche die Kurven. Wo liegen die Maxima, wo das „Grünloch“?"}}
+ $$("#sim-spektrum [data-k]").forEach(function(b){b.addEventListener("click",function(){var k=b.getAttribute("data-k");an[k]=an[k]?0:1;b.classList.toggle("an",!!an[k]);upd()})});
+ $$("#sim-spektrum [data-l]").forEach(function(b){b.addEventListener("click",function(){var k=b.getAttribute("data-l");lq=lq===k?null:k;$$("#sim-spektrum [data-l]").forEach(function(x){x.classList.toggle("an",x.getAttribute("data-l")===lq)});upd()})});
+ upd();
+})();
+
+/* ---------- SIM Engelmann ---------- */
+(function(){
+ var c=$("#eng-canvas"),x=c.getContext("2d"),W=640,H=230,fy=118,modus="prisma",bak=[],sichtbar=false;
+ function lam(px){return 400+(px-30)/(W-60)*300}
+ function farbe(l){var st=[[400,[91,42,154]],[450,[61,79,217]],[490,[31,160,216]],[530,[48,176,74]],[580,[216,216,31]],[610,[242,160,26]],[650,[230,64,31]],[700,[160,24,24]]];for(var i=0;i<st.length-1;i++){if(l<=st[i+1][0]){var t=(l-st[i][0])/(st[i+1][0]-st[i][0]),a=st[i][1],b=st[i+1][1];return "rgb("+Math.round(a[0]+(b[0]-a[0])*t)+","+Math.round(a[1]+(b[1]-a[1])*t)+","+Math.round(a[2]+(b[2]-a[2])*t)+")"}}return "rgb(160,24,24)"}
+ function o2(px){if(modus==="dunkel")return 0;if(modus==="weiss")return 0.55;if(px<30||px>W-30)return 0;return wirk(lam(px))}
+ function neu(){bak=[];for(var i=0;i<300;i++)bak.push({x:30+Math.random()*(W-60),y:15+Math.random()*(H-30),vx:0,vy:0})}
+ neu();
+ function schritt(){
+  bak.forEach(function(b){var o=o2(b.x),sp=0.25+2.2*Math.pow(1-o,1.5);b.vx=b.vx*0.85+(Math.random()-0.5)*sp;b.vy=b.vy*0.85+(Math.random()-0.5)*sp+(fy-b.y)*0.012*o*o;b.x+=b.vx;b.y+=b.vy;if(b.x<24)b.x=24;if(b.x>W-24)b.x=W-24;if(b.y<8)b.y=8;if(b.y>H-8)b.y=H-8});
+  x.clearRect(0,0,W,H);
+  if(modus==="prisma"){for(var px=30;px<W-30;px+=2){x.fillStyle=farbe(lam(px));x.globalAlpha=.28;x.fillRect(px,0,2,H)}x.globalAlpha=1}
+  else{x.fillStyle=modus==="weiss"?"#fffdf2":"#2c2c34";x.fillRect(0,0,W,H)}
+  for(px=34;px<W-34;px+=34){x.fillStyle="#a8dd8f";x.strokeStyle="#4f9a45";x.beginPath();x.roundRect?x.roundRect(px,fy-11,32,22,8):x.rect(px,fy-11,32,22);x.fill();x.stroke();x.strokeStyle="#2e7d32";x.beginPath();x.moveTo(px+3,fy-6);x.bezierCurveTo(px+10,fy+8,px+20,fy-8,px+29,fy+6);x.stroke()}
+  x.fillStyle=modus==="dunkel"?"#ddd":"#333";bak.forEach(function(b){x.beginPath();x.arc(b.x,b.y,1.8,0,6.3);x.fill()});
+  if(modus==="prisma"){x.fillStyle="#333";x.font="11px sans-serif";[400,450,500,550,600,650,700].forEach(function(l){x.fillText(l+" nm",30+(l-400)/300*(W-60)-16,H-4)})}
+  if(sichtbar)requestAnimationFrame(schritt);
+ }
+ if("IntersectionObserver" in window){new IntersectionObserver(function(e){var v=e[0].isIntersecting;if(v&&!sichtbar){sichtbar=true;requestAnimationFrame(schritt)}else if(!v)sichtbar=false}).observe(c)}else{sichtbar=true;schritt()}
+ $$("#sim-engelmann [data-e]").forEach(function(b){b.addEventListener("click",function(){modus=b.getAttribute("data-e");$$("#sim-engelmann [data-e]").forEach(function(q){q.classList.toggle("an",q===b)});punkte(3,"eng-"+modus,"Engelmann")})});
+ $("#eng-neu").addEventListener("click",neu);
+})();
+
+/* ---------- Sortierspiel ---------- */
+(function(){
+ var K=[["findet in der Thylakoidmembran statt","P"],["findet im Stroma statt","S"],["Fotolyse des Wassers","P"],["Fixierung von CO₂","S"],["Sauerstoff wird frei","P"],["verbraucht ATP und NADPH + H⁺","S"],["bildet ATP und NADPH + H⁺","P"],["stark temperaturabhängig","S"],["Rubisco ist beteiligt","S"],["Chlorophyll wird durch Licht angeregt","P"]];
+ K.sort(function(){return Math.random()-.5});var l=$("#sort-liste"),ok=0,fertig=0;
+ K.forEach(function(k){var d=document.createElement("div");d.className="aussage";d.innerHTML="<div>"+k[0]+"</div><div class='wahl'><button data-v='P'>Primär</button><button data-v='S' class='n'>Sekundär</button></div>";
+  $$("button",d).forEach(function(b){b.addEventListener("click",function(){if(d.dataset.f)return;d.dataset.f=1;fertig++;var r=b.getAttribute("data-v")===k[1];b.classList.add("an");if(!r)b.classList.add("u");d.firstChild.innerHTML+=r?" ✅":" ❌ <span class='klein'>("+(k[1]==="P"?"Primär":"Sekundär")+")</span>";if(r)ok++;
+   $("#sort-erg").textContent=ok+" von "+fertig+" richtig"+(fertig===K.length?(ok===K.length?" 🌟 perfekt!":" · Schau dir die Fehler noch einmal an."):"");if(fertig===K.length)punkte(ok,"sort","Sortierspiel")})});l.appendChild(d)});
+})();
+
+/* ---------- Thylakoid-Animation ---------- */
+(function(){
+ var s=$("#thyla-svg"),schritt=0;
+ el("rect",{x:0,y:0,width:700,height:130,fill:"#eaf8e1"},s);el("rect",{x:0,y:200,width:700,height:130,fill:"#f3ecff"},s);
+ el("text",{x:10,y:20,"font-size":13,"font-weight":800,fill:"#145a36"},s,"STROMA  (pH ≈ 8, wenig H⁺)");el("text",{x:10,y:320,"font-size":13,"font-weight":800,fill:"#5a3a9a"},s,"THYLAKOIDINNENRAUM  (pH ≈ 5, viele H⁺)");
+ el("rect",{x:0,y:130,width:700,height:70,fill:"#f7e7b0"},s);el("text",{x:212,y:163,"font-size":10,"text-anchor":"middle",fill:"#7a5a00"},s,"Thylakoid-");el("text",{x:212,y:175,"font-size":10,"text-anchor":"middle",fill:"#7a5a00"},s,"membran");
+ function prot(xp,w,f,t){var g=el("g",{},s);el("rect",{x:xp,y:118,width:w,height:94,rx:16,fill:f,stroke:"#333","stroke-width":1.5},g);el("text",{x:xp+w/2,y:170,"font-size":12,"font-weight":800,"text-anchor":"middle",fill:"#fff"},g,t);return g}
+ prot(90,80,"#2e9e5b","PS II");prot(255,70,"#c58a00","ETK");prot(400,80,"#2e9e5b","PS I");
+ var atps=el("g",{},s);el("rect",{x:590,y:125,width:44,height:80,rx:8,fill:"#8a5cf6",stroke:"#333"},atps);var rot=el("g",{},atps);el("circle",{cx:612,cy:100,r:24,fill:"#b79cff",stroke:"#333"},rot);el("line",{x1:612,y1:80,x2:612,y2:120,stroke:"#333","stroke-width":3},rot);el("line",{x1:592,y1:100,x2:632,y2:100,stroke:"#333","stroke-width":3},rot);el("text",{x:575,y:240,"font-size":11,"font-weight":800,"text-anchor":"end"},atps,"ATP-Synthase");
+ var G=[];for(var i=0;i<=5;i++)G.push(el("g",{opacity:0},s));
+ // 1 Licht PSII
+ el("path",{d:"M60 20 L120 115",stroke:"#e6a700","stroke-width":5,"marker-end":"url(#pf2)"},G[1]);el("text",{x:40,y:45,"font-size":12,"font-weight":800,fill:"#b8860b"},G[1],"Licht");el("circle",{cx:150,cy:122,r:7,fill:"#2457d6"},G[1]);el("text",{x:160,y:112,"font-size":11,fill:"#2457d6","font-weight":800},G[1],"e⁻");
+ // 2 Fotolyse
+ el("text",{x:70,y:255,"font-size":13,"font-weight":800,fill:"#1d4f8a"},G[2],"2 H₂O → O₂ + 4 H⁺ + 4 e⁻");el("path",{d:"M130 238 L130 214",stroke:"#2457d6","stroke-width":2.5,"marker-end":"url(#pf2)"},G[2]);
+ for(i=0;i<4;i++)el("text",{x:90+i*26,y:285,"font-size":13,"font-weight":800,fill:"#d43f8d"},G[2],"H⁺");
+ // 3 ETK + Pumpe
+ var p3=el("path",{d:"M170 150 C210 150 230 160 255 160 M325 160 C360 160 380 150 400 150",stroke:"#2457d6","stroke-width":3,fill:"none","stroke-dasharray":"6 4"},G[3]);
+ var ec=el("circle",{r:6,fill:"#2457d6"},G[3]);el("animateMotion",{dur:"2.5s",repeatCount:"indefinite",path:"M170 150 C210 150 230 160 255 160 L325 160 C360 160 380 150 400 150"},ec);
+ el("path",{d:"M290 60 L290 112",stroke:"#d43f8d","stroke-width":3},G[3]);el("path",{d:"M290 212 L290 250",stroke:"#d43f8d","stroke-width":3,"marker-end":"url(#pf2)"},G[3]);el("text",{x:280,y:55,"font-size":13,"font-weight":800,fill:"#d43f8d"},G[3],"H⁺");
+ for(i=0;i<5;i++)el("text",{x:230+i*26,y:290,"font-size":13,"font-weight":800,fill:"#d43f8d"},G[3],"H⁺");
+ // 4 PSI -> NADPH
+ el("path",{d:"M380 25 L430 112",stroke:"#e6a700","stroke-width":5,"marker-end":"url(#pf2)"},G[4]);el("path",{d:"M470 118 L470 72",stroke:"#2457d6","stroke-width":3,fill:"none","marker-end":"url(#pf2)"},G[4]);
+ el("text",{x:478,y:50,"font-size":12.5,"font-weight":800,fill:"#2457d6"},G[4],"NADP⁺ + 2 e⁻ + 2 H⁺");el("text",{x:478,y:66,"font-size":12.5,"font-weight":800,fill:"#2457d6"},G[4],"→ NADPH + H⁺");
+ // 5 ATP
+ el("path",{d:"M650 290 C650 250 640 230 625 214",stroke:"#d43f8d","stroke-width":3,fill:"none","marker-end":"url(#pf2)"},G[5]);el("text",{x:640,y:300,"font-size":13,"font-weight":800,fill:"#d43f8d"},G[5],"H⁺");
+ el("text",{x:640,y:24,"font-size":13,"font-weight":800,fill:"#8a5cf6","text-anchor":"middle"},G[5],"ADP + P → ATP");el("path",{d:"M612 74 L630 32",stroke:"#8a5cf6","stroke-width":2.5},G[5]);
+ var spin=el("animateTransform",{attributeName:"transform",type:"rotate",from:"0 612 100",to:"360 612 100",dur:"2s",repeatCount:"indefinite",begin:"indefinite"},rot);
+ var T=["Starte mit „weiter“.",
+  "① Licht trifft auf Fotosystem II. Das Chlorophyll im Reaktionszentrum wird angeregt und gibt ein energiereiches Elektron ab.",
+  "② Fotolyse: Am Fotosystem II wird Wasser gespalten. Die Elektronen ersetzen die abgegebenen, O₂ wird frei, und die Protonen bleiben im Thylakoidinnenraum.",
+  "③ Das Elektron wandert über die Elektronentransportkette (ETK). Die frei werdende Energie pumpt H⁺ aus dem Stroma in den Thylakoidinnenraum.",
+  "④ Am Fotosystem I wird das Elektron durch Licht erneut angeregt und schließlich auf NADP⁺ übertragen. Im Stroma entsteht NADPH + H⁺.",
+  "⑤ Der Protonengradient (innen pH ≈ 5, außen pH ≈ 8) treibt die H⁺ durch die ATP-Synthase zurück ins Stroma. Dabei entsteht ATP aus ADP + P (Fotophosphorylierung). ATP und NADPH + H⁺ gehen an den Calvin-Zyklus."];
+ function upd(){G.forEach(function(g,i){g.setAttribute("opacity",i<=schritt?(i===schritt?1:0.4):0)});$("#th-nr").textContent="Schritt "+schritt+" / 5";$("#th-text").textContent=T[schritt];
+  try{if(schritt===5)spin.beginElement();else spin.endElement()}catch(e){}
+  if(schritt===5)punkte(5,"thyla","Lichtreaktion durchgespielt")}
+ $("#th-vor").addEventListener("click",function(){if(schritt<5){schritt++;upd()}});$("#th-zur").addEventListener("click",function(){if(schritt>0){schritt--;upd()}});upd();
+})();
+
+/* ---------- Calvin-Zyklus ---------- */
+(function(){
+ var s=$("#calvin-svg"),cx=200,cy=190,r=115;
+ var defs=el("defs",{},s),m=el("marker",{id:"cpf",markerUnits:"userSpaceOnUse",markerWidth:10,markerHeight:10,refX:8,refY:5,orient:"auto"},defs);el("path",{d:"M0 0 L10 5 L0 10z",fill:"#8a3a12"},m);
+ function pt(a){return [cx+r*Math.cos(a),cy+r*Math.sin(a)]}
+ function bogen(a1,a2,f,id){var p1=pt(a1),p2=pt(a2);var g=el("path",{d:"M"+p1[0]+" "+p1[1]+" A"+r+" "+r+" 0 0 1 "+p2[0]+" "+p2[1],stroke:f,"stroke-width":26,fill:"none","stroke-linecap":"round",style:"cursor:pointer"},s);g.addEventListener("click",function(){zeige(id)});return g}
+ var A={fix:bogen(-2.4,-0.25,"#ffb067","fix"),red:bogen(0.1,1.9,"#ff9f2e","red"),reg:bogen(2.25,3.6,"#ffc93c","reg")};
+ [[-1.3,"① Fixierung"],[1.0,"② Reduktion"],[2.95,"③ Regeneration"]].forEach(function(q){var p=pt(q[0]);el("text",{x:p[0],y:p[1]+4,"font-size":12,"font-weight":800,"text-anchor":"middle",fill:"#5a2a00","pointer-events":"none"},s,q[1])});
+ function knoten(a,t,u){var p=[cx+(r-48)*Math.cos(a),cy+(r-48)*Math.sin(a)];el("text",{x:p[0],y:p[1],"font-size":12,"font-weight":800,"text-anchor":"middle",fill:"#145a36"},s,t);el("text",{x:p[0],y:p[1]+14,"font-size":10,"text-anchor":"middle",fill:"#555"},s,u)}
+ knoten(-2.45,"6 RuBP","(C₅)");knoten(-0.1,"12 PGS","(C₃)");knoten(2.1,"12 PGA","(C₃)");
+ el("text",{x:cx-8,y:cy+4,"font-size":12,"font-weight":800,"text-anchor":"middle",fill:"#8a3a12"},s,"Calvin-Zyklus");
+ el("text",{x:250,y:28,"font-size":13,"font-weight":800,fill:"#555"},s,"6 CO₂");el("path",{d:"M270 34 L268 70",stroke:"#555","stroke-width":2.5,"marker-end":"url(#cpf)"},s);
+ el("text",{x:322,y:255,"font-size":10.5,"font-weight":800,fill:"#b8860b"},s,"12 ATP");el("text",{x:322,y:270,"font-size":10.5,"font-weight":800,fill:"#2457d6"},s,"12 NADPH + H⁺");el("path",{d:"M320 262 L305 262",stroke:"#555","stroke-width":2,"marker-end":"url(#cpf)"},s);
+ el("text",{x:12,y:200,"font-size":11,"font-weight":800,fill:"#b8860b"},s,"6 ATP");el("path",{d:"M48 196 L74 196",stroke:"#555","stroke-width":2,"marker-end":"url(#cpf)"},s);
+ el("path",{d:"M190 306 L190 345",stroke:"#e0672f","stroke-width":3,"marker-end":"url(#cpf)"},s);el("text",{x:200,y:340,"font-size":12,"font-weight":800,fill:"#8a3a12"},s,"2 PGA → 1 Glucose");
+ var T={fix:"<b>① Fixierung:</b> Die Rubisco bindet 6 CO₂ an 6 RuBP (C₅). Die instabilen C₆-Zwischenprodukte zerfallen in 12 PGS (C₃). Hier wird anorganischer Kohlenstoff in organische Moleküle eingebaut.",
+  red:"<b>② Reduktion:</b> 12 PGS werden unter Verbrauch von 12 ATP und 12 NADPH + H⁺ zu 12 PGA (Glycerinaldehyd-3-phosphat) reduziert. Die Energie aus der Lichtreaktion steckt jetzt im Zucker. 2 PGA verlassen den Zyklus und werden zu 1 Glucose.",
+  reg:"<b>③ Regeneration:</b> 10 PGA (30 C) werden unter Verbrauch von 6 ATP zu 6 RuBP (30 C) umgebaut. So steht der CO₂-Akzeptor wieder bereit (Recyclingprinzip)."};
+ function zeige(id){$("#calvin-text").innerHTML=T[id];for(var k in A)A[k].setAttribute("stroke-width",k===id?32:24);Z.calvin=Z.calvin||{};Z.calvin[id]=1;speichern();if(Object.keys(Z.calvin).length===3)punkte(5,"calvin-phasen","Alle Phasen erkundet")}
+ var F=[["C-Atome in 6 CO₂",6],["C-Atome in 6 RuBP",30],["Anzahl PGS nach der Fixierung",12],["ATP-Verbrauch in der Reduktion",12],["NADPH-Verbrauch in der Reduktion",12],["PGA, die für 1 Glucose den Zyklus verlassen",2],["ATP-Verbrauch in der Regeneration",6],["ATP-Verbrauch insgesamt",18]];
+ var b=$("#calvin-bilanz");F.forEach(function(f,i){var d=document.createElement("div");d.className="regler";d.style.gridTemplateColumns="1fr 5rem 2rem";d.innerHTML='<label for="cb'+i+'">'+f[0]+'</label><input id="cb'+i+'" type="number" min="0" max="99"><span></span>';b.appendChild(d)});
+ $("#calvin-pruefen").addEventListener("click",function(){var ok=0;F.forEach(function(f,i){var v=+$("#cb"+i).value,r=v===f[1];$("#cb"+i).nextElementSibling.textContent=$("#cb"+i).value===""?"":(r?"✅":"❌");if(r)ok++});$("#calvin-erg").textContent=ok+" / "+F.length+" richtig";if(ok===F.length)punkte(10,"calvin-bilanz","Bilanz perfekt")});
+})();
+
+/* ---------- Arnon-Labor ---------- */
+(function(){
+ var frak="thyl",z={},vor={};
+ $$("#ar-frak .toggle").forEach(function(b){b.addEventListener("click",function(){frak=b.getAttribute("data-f");$$("#ar-frak .toggle").forEach(function(x){x.classList.toggle("an",x===b)})})});
+ $$("#ar-zus .toggle").forEach(function(b){b.addEventListener("click",function(){var k=b.getAttribute("data-z");z[k]=!z[k];b.classList.toggle("an",z[k])})});
+ $$("#ar-vor .toggle").forEach(function(b){b.addEventListener("click",function(){var k=b.getAttribute("data-p");if(k==="nix"){vor={nix:!vor.nix}}else{vor[k]=!vor[k];vor.nix=false}$$("#ar-vor .toggle").forEach(function(x){x.classList.toggle("an",!!vor[x.getAttribute("data-p")])})})});
+ var N={o2:"O₂",atp:"ATP",nadph:"NADPH + H⁺",glc:"Glucose"};
+ $("#ar-los").addEventListener("click",function(){var p={},why="";
+  if(frak==="thyl"){if(z.licht&&z.nadp){p.o2=1;p.nadph=1;if(z.adp)p.atp=1;why="Belichtete Thylakoide: Fotolyse und Elektronentransport auf NADP⁺"+(z.adp?", Protonengradient → ATP.":". Ohne ADP + P entsteht kein ATP.")}
+   else if(!z.licht)why="Ohne Licht laufen die Primärreaktionen nicht ab.";else why="Ohne den Elektronenakzeptor NADP⁺ stoppt der Elektronentransport, also entsteht auch kein O₂.";
+   if(z.co2)why+=" CO₂ wird von Thylakoiden allein nicht verarbeitet (keine Calvin-Enzyme)."}
+  else if(frak==="strom"){if(z.co2&&z.atp&&z.nadph){p.glc=1;why="Das Stroma enthält die Enzyme des Calvin-Zyklus: Mit CO₂, ATP und NADPH entsteht Glucose"+(z.licht?", Licht spielt dabei keine Rolle.":", auch im Dunkeln!")}
+   else why="Für den Calvin-Zyklus fehlt "+[!z.co2?"CO₂":null,!z.atp?"ATP":null,!z.nadph?"NADPH + H⁺":null].filter(Boolean).join(" und ")+". Licht allein nützt dem Stroma nichts."}
+  else{if(z.licht&&z.co2){p.o2=1;p.glc=1;why="Intakter Chloroplast: ATP und NADPH werden in den Thylakoiden gebildet und im Stroma sofort verbraucht. Es entstehen O₂ und Glucose."}
+   else if(z.licht){p.o2=1;why="Ohne CO₂ entsteht kurz O₂, dann stoppt alles: NADP⁺ und ADP werden nicht zurückgeliefert (Kopplung!)."}
+   else if(z.co2&&z.atp&&z.nadph){p.glc=1;why="Im Dunkeln, aber mit zugesetztem ATP und NADPH, läuft der Calvin-Zyklus."}
+   else why="Im Dunkeln fehlen ATP und NADPH, also entsteht nichts."}
+  var ist=Object.keys(p),soll=Object.keys(vor).filter(function(k){return vor[k]&&k!=="nix"});
+  var treffer=vor.nix?ist.length===0:(ist.length===soll.length&&ist.every(function(k){return vor[k]}));
+  if(!vor.nix&&soll.length===0){$("#ar-erg").innerHTML="Kreuze zuerst deine Vorhersage an.";return}
+  $("#ar-erg").innerHTML=(treffer?"✅ Vorhersage richtig! ":"🔄 Vorhersage passt nicht. ")+"<b>Ergebnis: "+(ist.length?ist.map(function(k){return N[k]}).join(", "):"nichts davon")+"</b><br><span class='klein'>"+why+"</span>";
+  if(treffer){Z.arnon=(Z.arnon||0)+1;speichern();if(Z.arnon>=3)punkte(10,"arnon","3 richtige Vorhersagen")}
+ });
+})();
+
+/* ---------- Puzzle ---------- */
+(function(){
+ var s=$("#puz-svg");
+ el("ellipse",{cx:350,cy:190,rx:330,ry:150,fill:"#eaf8e1",stroke:"#2e9e5b","stroke-width":4},s);
+ el("rect",{x:90,y:120,width:180,height:140,rx:20,fill:"#d6f2c8",stroke:"#2e9e5b","stroke-width":2},s);el("text",{x:180,y:180,"text-anchor":"middle","font-size":13,"font-weight":800,fill:"#145a36"},s,"Primärreaktion");el("text",{x:180,y:198,"text-anchor":"middle","font-size":11,fill:"#145a36"},s,"(Thylakoidmembran)");
+ el("circle",{cx:520,cy:190,r:80,fill:"#fff7e6",stroke:"#e0672f","stroke-width":3},s);el("text",{x:520,y:186,"text-anchor":"middle","font-size":13,"font-weight":800,fill:"#8a3a12"},s,"Calvin-Zyklus");el("text",{x:520,y:204,"text-anchor":"middle","font-size":11,fill:"#8a3a12"},s,"(Stroma)");
+ var pf=function(d){el("path",{d:d,stroke:"#555","stroke-width":2.5,fill:"none","marker-end":"url(#pf2)"},s)};
+ pf("M120 62 L150 118");pf("M210 62 L210 118");pf("M180 262 L180 318");pf("M520 62 L520 108");pf("M520 272 L520 318");pf("M272 150 L438 150");pf("M272 180 L440 180");pf("M440 214 L274 214");pf("M442 244 L274 244");
+ var Zl=[["Licht",60,30],["H₂O",210,30],["O₂",180,348],["CO₂",520,30],["Glucose",520,348],["ATP",355,138],["NADPH + H⁺",355,168],["ADP + P",355,226],["NADP⁺",355,256]];
+ var gew=null,ok=0;
+ Zl.forEach(function(q,i){var g=el("g",{},s);var r=el("rect",{x:q[1]-52,y:q[2]-15,width:104,height:28,rx:9,class:"ziel"},g);var t=el("text",{x:q[1],y:q[2]+4,"text-anchor":"middle","font-size":12,"font-weight":800,fill:"#145a36","pointer-events":"none"},g,"?");
+  r.addEventListener("click",function(){if(!gew||r.classList.contains("ok"))return;if(gew.dataset.w===q[0]){r.classList.add("ok");t.textContent=q[0];gew.classList.add("weg");gew.classList.remove("gewaehlt");gew=null;ok++;$("#puz-erg").textContent=ok+" / 9 richtig"+(ok===9?" 🌟 Schema komplett!":"");if(ok===9)punkte(10,"puzzle","Schema gebaut")}else{r.classList.add("no");setTimeout(function(){r.classList.remove("no")},600)}})});
+ var k=$("#puz-karten");Zl.map(function(q){return q[0]}).sort(function(){return Math.random()-.5}).forEach(function(w){var sp=document.createElement("span");sp.className="drag";sp.textContent=w;sp.dataset.w=w;sp.tabIndex=0;sp.addEventListener("click",function(){if(gew)gew.classList.remove("gewaehlt");gew=sp;sp.classList.add("gewaehlt")});k.appendChild(sp)});
+})();
+
+/* ---------- Farm-Simulation ---------- */
+var FARM=(function(){
+ function fL(L){return 30*(1-Math.exp(-L/220))}function fC(C){return 34*C/(C+380)}function bell(T){return T<=31?Math.exp(-Math.pow((T-31)/13,2)):Math.exp(-Math.pow((T-31)/5,2))}function fT(T){return 32*bell(T)}
+ function resp(T){return 1.2*Math.pow(2,(T-20)/10)}
+ function rate(L,C,T){return Math.min(fL(L),fC(C),fT(T))-resp(T)}
+ var l=$("#f-l"),c=$("#f-c"),t=$("#f-t"),xs=$("#f-x"),s=$("#f-svg"),fs=$("#fass-svg"),pkt=[],kurve=false;
+ var R={l:[0,1000],c:[0,2000],t:[0,45]},EIN={l:"",c:" ppm",t:" °C"},NAME={l:"Licht",c:"CO₂ (ppm)",t:"Temperatur (°C)"};
+ function X(v){var r=R[xs.value];return 45+(v-r[0])/(r[1]-r[0])*300}function Y(p){return 225-(p+5)*(205/35)}
+ function zeichne(){s.innerHTML="";var ax=xs.value,r=R[ax];
+  el("line",{x1:45,y1:20,x2:45,y2:225,stroke:"#333"},s);el("line",{x1:45,y1:225,x2:345,y2:225,stroke:"#333"},s);el("line",{x1:45,y1:Y(0),x2:345,y2:Y(0),stroke:"#aaa","stroke-dasharray":"3 3"},s);
+  for(var p=0;p<=30;p+=10)el("text",{x:40,y:Y(p)+3,"font-size":10,"text-anchor":"end"},s,p);
+  for(var i=0;i<=4;i++){var v=r[0]+(r[1]-r[0])*i/4;el("text",{x:X(v),y:240,"font-size":10,"text-anchor":"middle"},s,Math.round(v))}
+  el("text",{x:195,y:256,"font-size":11,"text-anchor":"middle"},s,NAME[ax]);el("text",{x:12,y:120,"font-size":11,transform:"rotate(-90 12 120)","text-anchor":"middle"},s,"Nettofotosynthese");
+  if(kurve){var d="";for(i=0;i<=120;i++){var vv=r[0]+(r[1]-r[0])*i/120;var rr=ax==="l"?rate(vv,+c.value,+t.value):ax==="c"?rate(+l.value,vv,+t.value):rate(+l.value,+c.value,vv);d+=(i?"L":"M")+X(vv).toFixed(1)+" "+Y(rr).toFixed(1)}el("path",{d:d,stroke:"#ff5fa2","stroke-width":2.5,fill:"none","stroke-dasharray":"6 4"},s)}
+  pkt.forEach(function(q){el("circle",{cx:X(q[0]),cy:Y(q[1]),r:4.5,fill:"#145a36"},s)});
+  var cur=ax==="l"?+l.value:ax==="c"?+c.value:+t.value;el("circle",{cx:X(cur),cy:Y(rate(+l.value,+c.value,+t.value)),r:6,fill:"none",stroke:"#ff5fa2","stroke-width":2.5},s);
+ }
+ function fass(){fs.innerHTML="";var w=[["Licht",fL(+l.value),"#ffc93c"],["CO₂",fC(+c.value),"#9aa"],["Temp.",fT(+t.value),"#e0672f"]],mn=Math.min(w[0][1],w[1][1],w[2][1]);
+  el("text",{x:10,y:16,"font-size":11,"font-weight":800,fill:"#145a36"},fs,"Fassmodell: Der kürzeste Faktor bestimmt den Füllstand");
+  var base=110,sc=2.6;el("rect",{x:120,y:base-mn*sc,width:150,height:mn*sc,fill:"#9fd3ff",opacity:.7},fs);
+  w.forEach(function(q,i){var x=120+i*50;el("rect",{x:x,y:base-q[1]*sc,width:46,height:q[1]*sc,fill:q[2],stroke:"#333",opacity:.85},fs);el("text",{x:x+23,y:base-q[1]*sc-4,"font-size":10,"text-anchor":"middle","font-weight":800},fs,q[0])})}
+ function upd(){$("#f-lo").textContent=l.value;$("#f-co").textContent=c.value+" ppm";$("#f-to").textContent=t.value+" °C";
+  var L=+l.value,C=+c.value,T=+t.value,a=fL(L),b=fC(C),d=fT(T),r=rate(L,C,T),mn=Math.min(a,b,d);
+  var lim=mn===a?"Licht (→ zu wenig ATP/NADPH aus der Primärreaktion)":mn===b?"CO₂ (→ Fixierung durch Rubisco)":"Temperatur (→ Enzymgeschwindigkeit der Sekundärreaktionen)";
+  $("#f-text").innerHTML="Nettofotosynthese: <b>"+r.toFixed(1)+"</b> · Zellatmung: "+resp(T).toFixed(1)+"<br>Limitierender Faktor: <b>"+lim+"</b>"+(r<0?"<br>⚠️ Netto negativ: Die Pflanzen bauen Biomasse ab.":"");
+  zeichne();fass()}
+ [l,c,t].forEach(function(e){e.addEventListener("input",upd)});xs.addEventListener("change",function(){pkt=[];upd()});
+ $("#f-mess").addEventListener("click",function(){var ax=xs.value,v=ax==="l"?+l.value:ax==="c"?+c.value:+t.value;pkt.push([v,rate(+l.value,+c.value,+t.value)]);zeichne();if(pkt.length>=8)punkte(10,"farm-"+ax,"Messreihe aufgenommen")});
+ $("#f-kurve").addEventListener("click",function(){kurve=!kurve;this.classList.toggle("an",kurve);zeichne()});
+ $("#f-weg").addEventListener("click",function(){pkt=[];zeichne()});
+ upd();return {rate:rate};
+})();
+
+/* ---------- Wasserpest ---------- */
+(function(){
+ var c=$("#el-canvas"),x=c.getContext("2d"),d=$("#el-d"),bl=[],lauf=false,zeit=0,gez=0,erz=0,next=0,sichtbar=false;
+ function rate30(){var I=Math.pow(10/ +d.value,2);return 34*(1-Math.exp(-I*3.2))}
+ d.addEventListener("input",function(){$("#el-do").textContent=d.value+" cm"});
+ function frame(ts){
+  x.clearRect(0,0,300,300);x.fillStyle="#e6f6ff";x.fillRect(40,40,170,250);x.strokeStyle="#9cc7e0";x.lineWidth=3;x.strokeRect(40,40,170,250);
+  var lx=210+(+d.value-10)*1.4;x.fillStyle="#ffd54f";x.beginPath();x.arc(Math.min(285,lx),120,12,0,6.3);x.fill();x.fillStyle="rgba(255,230,120,.25)";x.beginPath();x.moveTo(Math.min(285,lx),120);x.lineTo(210,70);x.lineTo(210,230);x.fill();
+  x.strokeStyle="#2e7d32";x.lineWidth=4;x.beginPath();x.moveTo(125,285);x.lineTo(125,110);x.stroke();for(var y=120;y<280;y+=16){x.fillStyle="#4caf50";x.beginPath();x.ellipse(112,y,12,4,-0.5,0,6.3);x.fill();x.beginPath();x.ellipse(138,y+6,12,4,0.5,0,6.3);x.fill()}
+  var now=performance.now();if(now>next){bl.push({y:108,x:125+(Math.random()-.5)*3,r:2+Math.random()*1.5});if(lauf)erz++;next=now+(30000/Math.max(0.5,rate30()))*(0.6+Math.random()*0.8)}
+  bl.forEach(function(b){b.y-=1.2});bl=bl.filter(function(b){return b.y>45});x.strokeStyle="#5aa0d0";x.lineWidth=1.5;bl.forEach(function(b){x.beginPath();x.arc(b.x,b.y,b.r,0,6.3);x.stroke()});
+  if(lauf){x.fillStyle="#145a36";x.font="bold 14px sans-serif";x.fillText("⏱ "+Math.max(0,30-zeit).toFixed(0)+" s",50,60)}
+  if(sichtbar)requestAnimationFrame(frame)}
+ if("IntersectionObserver" in window){new IntersectionObserver(function(e){var v=e[0].isIntersecting;if(v&&!sichtbar){sichtbar=true;requestAnimationFrame(frame)}else if(!v)sichtbar=false}).observe(c)}else{sichtbar=true;requestAnimationFrame(frame)}
+ $("#el-start").addEventListener("click",function(){if(lauf)return;lauf=true;zeit=0;gez=0;erz=0;$("#el-klick").disabled=false;d.disabled=true;$("#el-text").textContent="Zähle! Tippe bei jedem Bläschen.";
+  var iv=setInterval(function(){zeit+=0.1;if(zeit>=30){clearInterval(iv);lauf=false;$("#el-klick").disabled=true;d.disabled=false;
+   $("#el-text").textContent="Gezählt: "+gez+" Bläschen (die Simulation hat "+erz+" erzeugt). Wiederhole bei anderen Abständen.";var tr=document.createElement("tr");tr.innerHTML="<td>"+d.value+" cm</td><td>"+gez+"</td>";$("#el-tab").appendChild(tr);Z.elodea=(Z.elodea||0)+1;speichern();if(Z.elodea>=4)punkte(10,"elodea","Messreihe Wasserpest")}},100)});
+ $("#el-klick").addEventListener("click",function(){gez++;this.textContent="🫧 "+gez});
+})();
+
+/* ---------- Bewertungsregler ---------- */
+(function(){var b=$("#bew");function u(){var v=+b.value;$("#bew-o").textContent=v<20?"klar dagegen":v<40?"eher dagegen":v<=60?"unentschieden":v<=80?"eher dafür":"klar dafür"}b.addEventListener("input",u);u()})();
+
+/* ---------- Schema ---------- */
+var STUFEN=[[1,"t1","Ein- und Ausgänge (Bruttogleichung)","Zeichne die „Blackbox“ mit Licht, CO₂ und H₂O als Eingängen und Glucose und O₂ als Ausgängen."],
+ [2,"t2","Ort: der Chloroplast","Ersetze die Blackbox durch einen Chloroplasten mit Thylakoiden (Grana) und Stroma."],
+ [3,"t5","Pigmente fangen Licht","Ergänze: Die Pigmente in der Thylakoidmembran absorbieren vor allem rotes und blaues Licht."],
+ [4,"t6","Zwei Teams und ihre „Währung“","Teile in Primärreaktion (Thylakoid) und Sekundärreaktion (Stroma). Pfeile: ATP, NADPH + H⁺ nach rechts, ADP + P, NADP⁺ zurück. H₂O → O₂ gehört zur Primärreaktion, CO₂ → Glucose zur Sekundärreaktion."],
+ [5,"t7","Lichtreaktion im Detail","Ergänze die vier Schritte: Anregung, Fotolyse, Elektronentransport auf NADP⁺, Protonengradient und ATP-Synthase."],
+ [6,"t8","Calvin-Zyklus","Zeichne den Kreis mit Fixierung (Rubisco), Reduktion (ATP, NADPH) und Regeneration (ATP)."],
+ [7,"t9","Energie und Mitochondrium","Ergänze den Energiefluss Licht → ATP/NADPH → Glucose und die Weiterverwertung der Glucose im Mitochondrium."],
+ [8,"t10","Limitierende Faktoren","Markiere, wo Licht, CO₂ und Temperatur angreifen."]];
+var stufe=1;
+function stufenButtons(){var w=$("#stufen");if(!w)return;w.innerHTML="";STUFEN.forEach(function(q){var b=document.createElement("button");b.textContent=q[0];b.title=q[2];if(!Z.fertig[q[1]])b.classList.add("zu");if(q[0]===stufe)b.classList.add("an");b.addEventListener("click",function(){setzeStufe(q[0])});w.appendChild(b)});
+ var frei=STUFEN.filter(function(q){return Z.fertig[q[1]]}).length;$("#stufen-info").textContent=frei+" von 8 Stufen freigeschaltet"}
+function setzeStufe(n){stufe=n;$("#schema").setAttribute("data-l",n);var q=STUFEN[n-1];$("#stufen-text").innerHTML="<h4>✏️ Stufe "+n+": "+q[2]+"</h4><p>"+q[3]+"</p>";stufenButtons();setTimeout(labBoxen,60)}
+function labBoxen(){var sv=$("#schema");$$(".labbox",sv).forEach(function(r){r.remove()});
+ $$(".lb",sv).forEach(function(g){var t=$("text",g);try{var bb=t.getBBox();if(!bb.width)return;var r=el("rect",{x:bb.x-3,y:bb.y-2,width:bb.width+6,height:bb.height+4,rx:4,class:"labbox",fill:"none"});g.insertBefore(r,t);r.addEventListener("click",function(){g.classList.toggle("zeig")})}catch(e){}})}
+$("#verdecken").addEventListener("click",function(){var sv=$("#schema");sv.classList.toggle("verdeckt");this.classList.toggle("an");$$(".lb",sv).forEach(function(g){g.classList.remove("zeig")});labBoxen()});
+var css=document.createElement("style");css.textContent="#schema.verdeckt .lb.zeig .lab{fill:#145a36!important}#schema.verdeckt .lb.zeig .labbox{fill:#fff7d1}";document.head.appendChild(css);
+
+/* ---------- Glossar ---------- */
+var GL=[["Absorptionsspektrum","Lichtabsorption eines Stoffes in Abhängigkeit von der Wellenlänge."],["Akzessorische Pigmente","Hilfspigmente (z. B. Chlorophyll b, Carotinoide), die Licht in anderen Wellenlängenbereichen absorbieren und die Energie an Chlorophyll a weitergeben."],["Angepasstheit","Merkmal, das einem Lebewesen unter bestimmten Umweltbedingungen Vorteile bringt (Struktur ↔ Funktion)."],["Assimilation","Aufbau körpereigener organischer Stoffe aus aufgenommenen Stoffen, hier aus CO₂ und H₂O."],["ATP-Synthase","Membranenzym, das mithilfe eines Protonengradienten ATP aus ADP und Phosphat bildet."],["Autotroph / heterotroph","Autotroph: baut organische Stoffe aus anorganischen auf (z. B. fotoautotroph mit Licht). Heterotroph: ernährt sich von organischen Stoffen anderer Lebewesen."],["Bruttofotosynthese","Gesamte Fotosyntheseleistung einer Pflanze, also Nettofotosynthese plus Zellatmung."],["Calvin-Zyklus","Kreisprozess im Stroma: Fixierung, Reduktion, Regeneration. Er baut CO₂ zu Kohlenhydraten auf."],["Carotinoide","Gelbe bis orange Pigmente (Carotine, Xanthophylle wie Lutein). Akzessorische Pigmente und Lichtschutz."],["Chemiosmotische ATP-Bildung","ATP-Synthese durch einen Protonengradienten über eine Membran, der durch Elektronentransport aufgebaut wird (Mitchell)."],["Chlorophyll a / b","Grüne Hauptpigmente der Fotosynthese mit Absorptionsmaxima im blauen und roten Bereich."],["Chloroplast","Von einer Doppelmembran umgebenes Organell, Ort der Fotosynthese (Thylakoide und Stroma)."],["Chromatografie (DC)","Trennverfahren: Stoffe verteilen sich unterschiedlich zwischen stationärer und mobiler Phase."],["Elektronentransportkette","Hintereinandergeschaltete Redoxsysteme in der Thylakoidmembran, die Elektronen weiterleiten und dabei H⁺ pumpen."],["Fixierung","Erster Schritt des Calvin-Zyklus: Die Rubisco bindet CO₂ an RuBP, es entstehen 2 PGS."],["Fotolyse","Lichtabhängige Spaltung von Wasser: 2 H₂O → O₂ + 4 H⁺ + 4 e⁻."],["Fotosystem","Komplex aus Pigmenten und Proteinen in der Thylakoidmembran (PS I, PS II), in dem Licht Elektronen anregt."],["Grana","Stapel von Thylakoiden im Chloroplasten."],["Interzellularen","Luftgefüllte Zwischenräume, besonders im Schwammgewebe, für den Gasaustausch."],["Kompartimentierung","Gliederung der Zelle bzw. des Organells in abgetrennte Reaktionsräume, sodass verschiedene Reaktionen gleichzeitig ablaufen können."],["Lichtkompensationspunkt","Lichtintensität, bei der Bruttofotosynthese und Zellatmung gleich groß sind (Netto = 0)."],["Lichtsättigung","Lichtintensität, ab der eine Steigerung keine höhere Fotosyntheserate mehr bewirkt."],["Limitierender Faktor","Der Faktor, der am weitesten vom Optimum entfernt ist und die Rate begrenzt (Minimumfaktor)."],["NADPH + H⁺","Reduziertes Coenzym, überträgt Elektronen und Wasserstoff von der Licht- auf die Sekundärreaktion (Reduktionsäquivalent)."],["Nettofotosynthese","Messbare Fotosyntheseleistung: Brutto minus Zellatmung."],["Palisadengewebe","Langgestreckte, chloroplastenreiche Zellen unter der oberen Epidermis, Hauptort der Fotosynthese."],["PGS / PGA","3-Phosphoglycerat (PGS, erstes Produkt der Fixierung) / Glycerinaldehyd-3-phosphat (PGA, nach der Reduktion)."],["Primärreaktionen","Lichtabhängige Reaktionen in der Thylakoidmembran: Bildung von ATP, NADPH + H⁺ und O₂."],["Regeneration","Rückbildung des CO₂-Akzeptors RuBP aus PGA unter ATP-Verbrauch."],["R<sub>f</sub>-Wert","Retentionsfaktor: Laufstrecke des Stoffes ÷ Laufstrecke des Laufmittels."],["Rubisco","Ribulose-1,5-bisphosphat-Carboxylase/Oxygenase, das Enzym der CO₂-Fixierung."],["RuBP","Ribulose-1,5-bisphosphat, C₅-Akzeptor für CO₂ im Calvin-Zyklus."],["Sekundärreaktionen","Lichtunabhängige, enzymatische Reaktionen im Stroma (Calvin-Zyklus)."],["Spaltöffnung (Stoma)","Von zwei Schließzellen gebildete, regulierbare Öffnung in der Epidermis für Gasaustausch und Transpiration."],["Stroma","Grundsubstanz des Chloroplasten, Ort des Calvin-Zyklus."],["Thylakoid","Membransäckchen im Chloroplasten. Die Membran trägt die Pigmente und die Enzyme der Lichtreaktion."],["Transpiration","Verdunstung von Wasser über die Blattoberfläche, meist über die Stomata."],["Wirkungsspektrum","Fotosyntheserate in Abhängigkeit von der Wellenlänge des eingestrahlten Lichts."]];
+function glossar(f){var l=$("#gl-liste");l.innerHTML="";GL.filter(function(g){return !f||(g[0]+g[1]).toLowerCase().indexOf(f.toLowerCase())>=0}).forEach(function(g){var dt=document.createElement("dt");dt.innerHTML=g[0];var dd=document.createElement("dd");dd.innerHTML=g[1];l.appendChild(dt);l.appendChild(dd)})}
+$("#gl-suche").addEventListener("input",function(){glossar(this.value)});
+
+/* ---------- Reset ---------- */
+$("#reset").addEventListener("click",function(){if(confirm("Wirklich den gesamten Fortschritt (Punkte, Antworten) löschen?")){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}});
+
+/* ---------- Init ---------- */
+zeigePunkte();themenkarten();checkin();checkout();raster("#kr-vorher","krv",false);raster("#kr-nachher","krn",true);$$("[data-quiz]").forEach(quiz);glossar("");
+var hoechste=1;STUFEN.forEach(function(q){if(Z.fertig[q[1]])hoechste=q[0]});setzeStufe(hoechste);
+route();
+})();
+</script>
+</body>
+</html>
