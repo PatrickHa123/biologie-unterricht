@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fall PROTEIN X MAX · Nahrungsergänzung &amp; Energiestoffwechsel · Biologie Q1</title>
+<meta name="description" content="Kurzreihe (4 Ustd.) für die Q1 Biologie: Whey, Cofaktoren und Enzymregulation im Energiestoffwechsel – als Planspiel im Verbraucherausschuss">
+<style>
+:root{
+  --papier:#f6f0e3; --papier2:#ece3cf; --karte:#fffdf8; --tinte:#1f1d18; --grau:#6a6457; --rand:#ddd2bb;
+  --schwarz:#111214; --lime:#c6f432; --rot:#c8322b; --blau:#2a5db0; --gruen:#2f8f5b; --gelb:#f2c230; --violett:#6b3fa0; --orange:#e07a1f;
+  --radius:14px; --schatten:0 6px 20px rgba(40,30,10,.08);
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--tinte);background:var(--papier);line-height:1.6;font-size:17px}
+a{color:var(--blau)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blau);outline-offset:2px}
+img,svg{max-width:100%}
+
+/* Kopf */
+.leiste{position:sticky;top:0;z-index:50;background:var(--schwarz);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.leiste .innen{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:.6rem;padding:.45rem .8rem}
+.logo{font-family:var(--mono);font-weight:800;color:var(--lime);text-decoration:none;white-space:nowrap;font-size:.95rem}
+.tabs{display:flex;gap:.25rem;overflow-x:auto;flex:1;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;color:#d6d6d6;text-decoration:none;padding:.35rem .75rem;border-radius:8px 8px 0 0;font-size:.88rem;font-weight:700;border-bottom:3px solid transparent}
+.tabs a.aktiv{color:#fff;border-bottom-color:var(--lime);background:rgba(255,255,255,.07)}
+.tabs a.fertig::after{content:" ✓";color:var(--lime)}
+
+.hero{background:radial-gradient(900px 400px at 85% 0%,#2b3a12 0%,transparent 60%),var(--schwarz);color:#fff;overflow:hidden}
+.hero .innen{max-width:1100px;margin:0 auto;padding:2.6rem 1.2rem 3rem;display:grid;grid-template-columns:1.25fr 1fr;gap:2rem;align-items:center}
+.hero h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.05;margin:.4rem 0 .8rem;letter-spacing:-.01em}
+.hero h1 em{font-style:normal;color:var(--lime)}
+.hero p{color:#cfcfcf;max-width:36rem}
+.chip{display:inline-block;font-family:var(--mono);font-size:.78rem;font-weight:700;letter-spacing:.08em;border:1px solid #555;border-radius:6px;padding:.15rem .55rem;color:#eaeaea}
+@media (max-width:820px){.hero .innen{grid-template-columns:1fr}.hero svg{max-height:260px}}
+
+main{max-width:1100px;margin:0 auto;padding:1.2rem 1rem 4rem}
+.ansicht{display:none;animation:rein .3s ease}
+.ansicht.zeigen{display:block}
+@keyframes rein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2{font-size:1.6rem;margin:2rem 0 .7rem;line-height:1.2}
+h3{font-size:1.2rem;margin:1.4rem 0 .5rem}
+.karte{background:var(--karte);border:1px solid var(--rand);border-radius:var(--radius);padding:1.1rem 1.25rem;box-shadow:var(--schatten);margin:1rem 0}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
+@media (max-width:780px){.zwei{grid-template-columns:1fr}}
+
+/* Aktenkopf je Stunde */
+.akte{position:relative;background:var(--papier2);border:1px solid var(--rand);border-radius:4px 18px 18px 18px;padding:1.4rem 1.3rem 1.2rem;margin-top:1.8rem}
+.akte::before{content:attr(data-reiter);position:absolute;top:-1.6rem;left:-1px;background:var(--papier2);border:1px solid var(--rand);border-bottom:0;border-radius:10px 10px 0 0;padding:.2rem .9rem;font-family:var(--mono);font-size:.8rem;font-weight:700;color:var(--grau)}
+.akte h2{margin:.1rem 0 .4rem;font-size:clamp(1.5rem,4vw,2.2rem)}
+.akte p{margin:.25rem 0;max-width:48rem}
+.stempel{position:absolute;right:1rem;top:.8rem;transform:rotate(-8deg);border:3px solid var(--rot);color:var(--rot);font-family:var(--mono);font-weight:800;padding:.15rem .6rem;border-radius:6px;letter-spacing:.1em;opacity:.8;font-size:.85rem}
+@media (max-width:600px){.stempel{position:static;display:inline-block;margin-bottom:.4rem}}
+.meta{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.6rem}
+.meta span{background:#fff;border:1px solid var(--rand);border-radius:999px;padding:.1rem .6rem;font-size:.8rem;font-weight:700;color:var(--grau)}
+
+/* Kästen */
+.kasten{border-radius:12px;padding:.9rem 1.05rem;margin:1rem 0;border-left:6px solid}
+.kasten h4{margin:0 0 .35rem;font-size:1rem}
+.kasten ul,.kasten ol{margin:.3rem 0;padding-left:1.25rem}
+.kasten.heft{background:#fff8dc;border-color:var(--gelb)}
+.kasten.info{background:#eef3fb;border-color:var(--blau)}
+.kasten.ziel{background:#edf7f0;border-color:var(--gruen)}
+.kasten.warn{background:#fdeeee;border-color:var(--rot)}
+.kasten.ki{background:#f3eefa;border-color:var(--violett)}
+.kasten.fall{background:#fff3e6;border-color:var(--orange)}
+.aufgabe{background:#fff;border:1px solid var(--rand);border-radius:12px;padding:1rem 1.1rem;margin:1rem 0}
+.aufgabe .nr{display:inline-block;background:var(--schwarz);color:var(--lime);font-family:var(--mono);font-weight:800;border-radius:6px;padding:.05rem .5rem;margin-right:.4rem;font-size:.85rem}
+.op{font-weight:800;text-transform:uppercase;letter-spacing:.03em;font-size:.85em;color:var(--violett)}
+.niveau{font-size:.78rem;color:var(--grau);font-weight:700;margin-left:.3rem}
+details{background:var(--papier);border-radius:10px;margin:.45rem 0;border:1px solid var(--rand)}
+details summary{cursor:pointer;padding:.5rem .8rem;font-weight:700}
+details>div{padding:.1rem .9rem .7rem}
+details.hilfe summary::before{content:"💡 "}
+details.loesung summary::before{content:"🔓 "}
+table{border-collapse:collapse;width:100%;font-size:.95rem;background:#fff}
+th,td{border:1px solid var(--rand);padding:.45rem .55rem;text-align:left;vertical-align:top}
+th{background:var(--papier2)}
+.tabwrap{overflow-x:auto}
+.btn{display:inline-flex;align-items:center;gap:.4rem;border:0;border-radius:10px;padding:.55rem 1rem;font-weight:700;text-decoration:none;background:var(--schwarz);color:var(--lime)}
+.btn.hell{background:#fff;color:var(--tinte);border:1px solid var(--rand)}
+.btn.lime{background:var(--lime);color:var(--schwarz)}
+.btn.klein{padding:.35rem .7rem;font-size:.88rem}
+.btn:hover{filter:brightness(1.08)}
+.weiter{display:flex;justify-content:space-between;gap:1rem;margin-top:2rem;flex-wrap:wrap}
+.klein{font-size:.88rem;color:var(--grau)}
+.fb{margin-top:.5rem;font-weight:700}
+.fb.ok{color:var(--gruen)} .fb.nein{color:var(--rot)}
+input[type=number],input[type=text],select,textarea{font:inherit;padding:.35rem .5rem;border:1px solid var(--rand);border-radius:8px;background:#fff;max-width:100%}
+input[type=range]{width:100%;accent-color:var(--schwarz)}
+label{cursor:pointer}
+
+/* Check-in */
+.aussage{display:grid;grid-template-columns:1fr auto;gap:.6rem;align-items:center;border-bottom:1px dashed var(--rand);padding:.55rem 0}
+.wahl{display:flex;gap:.3rem;flex-wrap:wrap}
+.wahl button{border:1px solid var(--rand);background:#fff;border-radius:8px;padding:.3rem .6rem;font-size:.85rem;font-weight:700}
+.wahl button.an{background:var(--schwarz);color:var(--lime);border-color:var(--schwarz)}
+@media (max-width:640px){.aussage{grid-template-columns:1fr}}
+
+/* Social Post */
+.post{background:#fff;border-radius:18px;border:1px solid #ddd;max-width:380px;box-shadow:0 10px 30px rgba(0,0,0,.12);overflow:hidden;font-size:.95rem}
+.post .kopf{display:flex;align-items:center;gap:.6rem;padding:.6rem .8rem}
+.post .ava{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--lime),#3a8f2a)}
+.post .bild{background:var(--schwarz);aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
+.post .text{padding:.6rem .8rem}
+.post .kom{padding:0 .8rem .7rem;color:#555;font-size:.88rem}
+
+/* Etikett */
+.etikett{background:#fff;border:2px solid var(--tinte);border-radius:8px;padding:.8rem 1rem;font-size:.92rem;max-width:460px}
+.etikett h4{margin:0 0 .3rem;font-family:var(--mono)}
+.etikett table{font-size:.88rem}
+.etikett td,.etikett th{padding:.25rem .4rem}
+
+/* Simulationen */
+.sim{background:#fff;border:2px solid var(--schwarz);border-radius:16px;padding:1rem;margin:1rem 0}
+.sim h3{margin-top:.2rem}
+.regler{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem 1.2rem;margin:.6rem 0}
+.regler label{font-weight:700;font-size:.92rem}
+.anzeige{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6rem 0}
+.anzeige div{background:var(--papier);border-radius:10px;padding:.45rem .7rem;font-size:.9rem}
+.anzeige b{font-family:var(--mono);font-size:1.05rem}
+.seg{display:flex;flex-wrap:wrap;gap:.25rem}
+.seg button{border:1px solid var(--rand);background:#fff;border-radius:8px;padding:.3rem .6rem;font-size:.85rem;font-weight:700}
+.seg button.an{background:var(--schwarz);color:var(--lime);border-color:var(--schwarz)}
+.meldung{background:var(--papier);border-left:5px solid var(--schwarz);padding:.6rem .8rem;border-radius:8px;font-size:.95rem;min-height:2.5rem}
+
+/* Rollenkarten */
+.rolle{border-radius:14px;border:2px solid var(--tinte);background:#fff;overflow:hidden}
+.rolle .rk{padding:.7rem 1rem;color:#fff;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.rolle .rb{padding:.2rem 1rem .9rem}
+
+/* Quellen-Check */
+.quelle{border-bottom:1px dashed var(--rand);padding:.7rem 0}
+.krit{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.35rem}
+.krit span{font-size:.82rem;font-weight:700;color:var(--grau);margin-right:.2rem}
+.krit select{font-size:.85rem;padding:.2rem .35rem}
+
+/* Timer */
+.timer{font-family:var(--mono);font-size:clamp(2.4rem,8vw,4rem);font-weight:800;text-align:center;background:var(--schwarz);color:var(--lime);border-radius:14px;padding:.6rem}
+
+/* Quiz */
+.frage{background:#fff;border:1px solid var(--rand);border-radius:12px;padding:.9rem 1rem;margin:.8rem 0}
+.frage .opt{display:block;width:100%;text-align:left;border:1px solid var(--rand);background:var(--papier);border-radius:9px;padding:.45rem .7rem;margin:.3rem 0}
+.frage .opt.richtig{background:#dff3e6;border-color:var(--gruen)}
+.frage .opt.falsch{background:#fbe3e3;border-color:var(--rot)}
+.frage .erk{display:none;margin-top:.4rem;font-size:.93rem}
+.punkte{font-family:var(--mono);font-weight:800;font-size:1.2rem}
+.glossar dt{font-weight:800;margin-top:.7rem}
+.glossar dd{margin:0 0 .3rem 0;color:#333}
+footer{max-width:1100px;margin:0 auto;padding:1.5rem 1rem 3rem;color:var(--grau);font-size:.85rem;border-top:1px solid var(--rand)}
+@media print{.leiste,.weiter{display:none}.ansicht{display:block!important}}
+</style>
+</head>
+<body>
+
+<div class="leiste"><div class="innen">
+  <a class="logo" href="#start" aria-label="Zur Startseite der Einheit">PXM/AKTE</a>
+  <nav class="tabs" aria-label="Stunden der Einheit">
+    <a href="#start" data-v="start">Start</a>
+    <a href="#s1" data-v="s1">① Der Fall</a>
+    <a href="#s2" data-v="s2">② Das Labor</a>
+    <a href="#s3" data-v="s3">③ Die Dossiers</a>
+    <a href="#s4" data-v="s4">④ Das Hearing</a>
+    <a href="#test" data-v="test">✓ Selbsttest</a>
+    <a href="#glossar" data-v="glossar">Glossar</a>
+  </nav>
+</div></div>
+
+<header class="hero"><div class="innen">
+  <div>
+    <span class="chip">BIOLOGIE · Q1 GRUNDKURS · 4 STUNDEN</span>
+    <h1>Fall <em>PROTEIN X MAX</em><br>– Booster oder Bluff?</h1>
+    <p>Ein Fitness-Influencer wirbt für ein Whey-Pulver mit „Energy-Complex“ aus Magnesium, Vitamin B6 und Zink. Der Verbraucherausschuss lädt zum Hearing. Ihr klärt, was diese Stoffe im Energiestoffwechsel wirklich tun – und entscheidet dann.</p>
+    <p style="margin-top:1rem"><a class="btn lime" href="#s1">Akte öffnen →</a> <a class="btn hell" href="../../index.html" style="margin-left:.4rem">Alle Einheiten</a></p>
+  </div>
+  <svg viewBox="0 0 360 300" role="img" aria-label="Illustration: Dose PROTEIN X MAX mit Stempel IN PRÜFUNG">
+    <defs><linearGradient id="dose" x1="0" x2="1"><stop offset="0" stop-color="#1b1d20"/><stop offset=".5" stop-color="#34383d"/><stop offset="1" stop-color="#16181a"/></linearGradient></defs>
+    <ellipse cx="180" cy="278" rx="110" ry="14" fill="#000" opacity=".5"/>
+    <rect x="90" y="40" width="180" height="235" rx="22" fill="url(#dose)" stroke="#c6f432" stroke-width="2"/>
+    <rect x="80" y="22" width="200" height="40" rx="12" fill="#c6f432"/>
+    <text x="180" y="120" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="30" fill="#fff">PROTEIN</text>
+    <text x="180" y="165" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="46" fill="#c6f432">X MAX</text>
+    <path d="M188 178 l-22 40 h18 l-10 34 l32 -46 h-18 l12 -28z" fill="#c6f432"/>
+    <text x="180" y="262" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#bbb">WHEY + ENERGY COMPLEX · Mg · B6 · Zn</text>
+    <g transform="rotate(-10 290 40)"><rect x="215" y="14" width="140" height="40" rx="6" fill="#111214" stroke="#e5483f" stroke-width="4"/><text x="285" y="41" text-anchor="middle" font-family="Courier New,monospace" font-weight="900" font-size="18" fill="#e5483f">IN PRÜFUNG</text></g>
+  </svg>
+</div></header>
+
+<main>
+
+<!-- ===================== START ===================== -->
+<section class="ansicht" id="v-start">
+  <div class="akte" data-reiter="AKTE 00 · ÜBERSICHT">
+    <span class="stempel">VERTRAULICH</span>
+    <h2>Worum geht es?</h2>
+    <p><strong>Leitfrage:</strong> Wie beeinflussen Nahrungsergänzungsmittel als Cofaktoren den Energiestoffwechsel – und sollte man PROTEIN X MAX nehmen oder so verkaufen dürfen?</p>
+    <div class="meta"><span>4 Unterrichtsstunden</span><span>Planspiel</span><span>2 Simulationen</span><span>Experiment</span><span>Selbsttest</span></div>
+  </div>
+
+  <h3>Ablauf</h3>
+  <div class="tabwrap"><table>
+    <tr><th>Stunde</th><th>Was passiert?</th><th>Ihr seid …</th></tr>
+    <tr><td>① Der Fall</td><td>Influencer-Post und Etikett prüfen, Cofaktoren verstehen, Sättigungs-Simulator</td><td>Ermittler:innen</td></tr>
+    <tr><td>② Das Labor</td><td>Engpässe und Regulation in mehrstufigen Stoffwechselwegen, Biuret-Probe</td><td>Biochemiker:innen</td></tr>
+    <tr><td>③ Die Dossiers</td><td>Rollen übernehmen, Quellen prüfen, Statement vorbereiten</td><td>Sachverständige</td></tr>
+    <tr><td>④ Das Hearing</td><td>Anhörung im Ausschuss, Entscheidung nach Kriterien, eigene Meinung</td><td>Ausschuss &amp; Gäste</td></tr>
+  </table></div>
+
+  <div class="kasten ziel"><h4>🎯 Am Ende könnt ihr …</h4>
+    <ul>
+      <li>erklären, wie Cofaktoren (Mg²⁺, Vitamin B6 als PLP, Zn²⁺) Enzyme im Energiestoffwechsel aktivieren,</li>
+      <li>die regulatorische Wirkung von Enzymen in mehrstufigen Reaktionswegen erklären (geschwindigkeitsbestimmender Schritt, allosterische Hemmung),</li>
+      <li>Hypothesen mit Modellen und einem Experiment prüfen und die Modelle kritisch beurteilen,</li>
+      <li>Quellen nach Herkunft und Absicht der Autor:innen beurteilen,</li>
+      <li>kriteriengeleitet zum Konsum eines Nahrungsergänzungsmittels Stellung nehmen.</li>
+    </ul>
+  </div>
+
+  <h3 id="checkin">Check-in: Was denkst du gerade?</h3>
+  <p class="klein">Entscheide spontan. Es gibt hier keine Noten – am Ende vergleichst du mit deinem Check-out.</p>
+  <div class="karte" id="checkinBox"></div>
+  <div class="kasten heft"><h4>📓 Heft</h4>Überschrift „Fall PROTEIN X MAX“ und Leitfrage notieren. Schreib die Aussage auf, bei der du dir am <em>unsichersten</em> bist.</div>
+  <div class="weiter"><span></span><a class="btn" href="#s1">Weiter zu ① Der Fall →</a></div>
+</section>
+
+<!-- ===================== STUNDE 1 ===================== -->
+<section class="ansicht" id="v-s1">
+  <div class="akte" data-reiter="AKTE 01 · DER FALL">
+    <span class="stempel">EINGANG</span>
+    <h2>① Der Fall: 300 % mehr Energie?</h2>
+    <p>Beim Verbraucherausschuss sind Beschwerden eingegangen. Bevor angehört wird, braucht ihr Fakten: Was steht auf der Dose – und was können Magnesium, B6 und Zink im Körper überhaupt?</p>
+    <div class="meta"><span>45 min</span><span>Einzel → Partner</span><span>Simulation 1</span></div>
+  </div>
+
+  <div class="zwei" style="margin-top:1.2rem">
+    <div>
+      <h3>Beweisstück A: der Post</h3>
+      <div class="post" aria-label="Fiktiver Instagram-Post">
+        <div class="kopf"><div class="ava" aria-hidden="true"></div><div><strong>leon.lifts</strong> ✔︎<br><span class="klein">Anzeige · Bezahlte Partnerschaft</span></div></div>
+        <div class="bild"><svg viewBox="0 0 200 200" width="70%" aria-hidden="true"><rect x="55" y="40" width="90" height="130" rx="14" fill="#2b2e33" stroke="#c6f432" stroke-width="2"/><rect x="50" y="30" width="100" height="22" rx="8" fill="#c6f432"/><text x="100" y="105" text-anchor="middle" font-family="Arial Black,Arial" font-size="14" fill="#fff">PROTEIN</text><text x="100" y="128" text-anchor="middle" font-family="Arial Black,Arial" font-size="20" fill="#c6f432">X MAX</text><text x="160" y="60" font-size="26">💪</text><text x="22" y="160" font-size="24">⚡</text></svg></div>
+        <div class="text"><strong>leon.lifts</strong> Seit 3 Monaten 2× täglich PROTEIN X MAX 🔥 Mehr Power im Gym, mehr Muskeln, null Müdigkeit! Magnesium + B6 + Zink <strong>BOOSTEN deinen Energiestoffwechsel um 300 %</strong> 🚀 Mehr Mg = mehr ATP = mehr Gains. Doppelte Portion = doppelte Muskeln 😎 Code <strong>LEON20</strong> für 20 % Rabatt!</div>
+        <div class="kom">48.213 Likes · <strong>mia_runs</strong> Brauch ich das auch fürs Joggen? 😅 · <strong>coach_jonas</strong> Bro, das ist Marketing…</div>
+      </div>
+      <p class="klein">Fiktiver Post, für den Unterricht erstellt.</p>
+    </div>
+    <div>
+      <h3>Beweisstück B: das Etikett</h3>
+      <div class="etikett">
+        <h4>PROTEIN X MAX · Whey + Energy Complex</h4>
+        <p class="klein" style="margin:.2rem 0">Nahrungsergänzungsmittel. Verzehrempfehlung: <strong>2 × täglich</strong> 1 Portion (30 g) in 270 ml Wasser.</p>
+        <table>
+          <tr><th>pro Portion (30 g)</th><th>Menge</th><th>% NRV*</th></tr>
+          <tr><td>Protein (Molkenprotein-Konzentrat)</td><td>24 g</td><td>–</td></tr>
+          <tr><td>Magnesium</td><td>375 mg</td><td>100 %</td></tr>
+          <tr><td>Vitamin B6</td><td>4,2 mg</td><td>300 %</td></tr>
+          <tr><td>Zink</td><td>15 mg</td><td>150 %</td></tr>
+        </table>
+        <p class="klein" style="margin:.4rem 0 0">*NRV = Nährstoffbezugswert (Referenzmenge für die Kennzeichnung).<br>Kleingedruckt: „Magnesium trägt zu einem normalen Energiestoffwechsel bei.“</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="aufgabe">
+    <span class="nr">A1</span><strong>Etikett-Detektiv</strong> <span class="niveau">★ Basis</span>
+    <p><span class="op">Berechne</span> die Tagesmenge bei Einnahme laut Verzehrempfehlung und <span class="op">vergleiche</span> mit den Höchstmengen-Empfehlungen des Bundesinstituts für Risikobewertung (BfR) für ein Nahrungsergänzungsmittel pro Tag.</p>
+    <div class="tabwrap"><table>
+      <tr><th>Stoff</th><th>BfR-Empfehlung pro NEM und Tag</th><th>PROTEIN X MAX pro Tag</th></tr>
+      <tr><td>Magnesium</td><td>250 mg</td><td><input type="number" id="a1mg" style="width:7rem" aria-label="Magnesium pro Tag in mg"> mg</td></tr>
+      <tr><td>Vitamin B6</td><td>0,9 mg</td><td><input type="number" step="0.1" id="a1b6" style="width:7rem" aria-label="Vitamin B6 pro Tag in mg"> mg</td></tr>
+      <tr><td>Zink</td><td>6,5 mg</td><td><input type="number" step="0.1" id="a1zn" style="width:7rem" aria-label="Zink pro Tag in mg"> mg</td></tr>
+    </table></div>
+    <p><button class="btn klein" id="a1check">Prüfen</button></p>
+    <div class="fb" id="a1fb" aria-live="polite"></div>
+    <p class="klein">Quellen: BfR-Höchstmengenvorschläge (Magnesium und Zink 2021, Vitamin B6 aktualisiert 2024). Die Werte sind Empfehlungen, keine gesetzlichen Grenzwerte.</p>
+  </div>
+
+  <div class="aufgabe">
+    <span class="nr">A2</span><strong>Werbeaussagen sichern</strong> <span class="niveau">★★</span>
+    <p><span class="op">Notiere</span> die Werbeaussagen aus dem Post. <span class="op">Formuliere</span> zu zwei Aussagen eine prüfbare Hypothese.</p>
+    <div class="kasten info"><h4>🧩 Formulierungshilfe Hypothese</h4>„Wenn die Zufuhr von … erhöht wird, dann steigt/sinkt …, weil …“<br>„Ich vermute, dass … nur dann …, wenn …“</div>
+    <details class="hilfe"><summary>Lernhilfe 1</summary><div>Es gibt vier Behauptungen: (1) „+300 % Energiestoffwechsel“, (2) „mehr Mg = mehr ATP“, (3) „doppelte Portion = doppelte Muskeln“, (4) „null Müdigkeit“.</div></details>
+    <details class="hilfe"><summary>Lernhilfe 2</summary><div>Beispiel: „Wenn die Magnesiumzufuhr verdreifacht wird, dann verdreifacht sich die ATP-Bildung, weil Mg²⁺ Cofaktor der ATP-abhängigen Enzyme ist.“ – Diese Hypothese prüfst du gleich mit dem Simulator.</div></details>
+  </div>
+
+  <h3>Labor-Briefing: Was sind Cofaktoren?</h3>
+  <div class="zwei">
+    <div>
+      <p>Viele Enzyme bestehen nicht nur aus Protein. Damit sie arbeiten, brauchen sie einen <strong>Cofaktor</strong>: ein Metall-Ion (z. B. Mg²⁺, Zn²⁺) oder ein organisches Molekül, das <strong>Coenzym</strong> (oft aus Vitaminen gebildet).</p>
+      <p>Proteinanteil allein = <strong>Apoenzym</strong> (inaktiv). Apoenzym + Cofaktor = <strong>Holoenzym</strong> (aktiv). Cofaktoren werden nicht verbraucht wie ein Substrat: Mg²⁺ bleibt erhalten, ein Coenzym wird regeneriert.</p>
+    </div>
+    <svg viewBox="0 0 420 200" role="img" aria-label="Schema: Apoenzym plus Cofaktor ergibt aktives Holoenzym">
+      <path d="M20 60 q40 -40 90 0 v30 h-20 v20 h20 v40 q-50 30 -90 0z" fill="#d7d0bf" stroke="#1f1d18" stroke-width="2"/>
+      <text x="62" y="185" text-anchor="middle" font-size="14" font-weight="700">Apoenzym</text><text x="62" y="80" text-anchor="middle" font-size="11">inaktiv</text>
+      <text x="140" y="110" font-size="30" font-weight="800">+</text>
+      <circle cx="185" cy="100" r="16" fill="#c6f432" stroke="#1f1d18" stroke-width="2"/><text x="185" y="105" text-anchor="middle" font-size="12" font-weight="800">Mg²⁺</text>
+      <text x="185" y="185" text-anchor="middle" font-size="14" font-weight="700">Cofaktor</text>
+      <text x="215" y="110" font-size="30" font-weight="800">→</text>
+      <path d="M260 60 q40 -40 90 0 v30 h-20 v20 h20 v40 q-50 30 -90 0z" fill="#9fd88a" stroke="#1f1d18" stroke-width="2"/>
+      <circle cx="330" cy="100" r="11" fill="#c6f432" stroke="#1f1d18" stroke-width="2"/>
+      <path d="M350 92 h40 M350 108 h40" stroke="#1f1d18" stroke-width="2" stroke-dasharray="4 4"/><text x="395" y="104" font-size="12">Substrat</text>
+      <text x="302" y="185" text-anchor="middle" font-size="14" font-weight="700">Holoenzym</text><text x="302" y="80" text-anchor="middle" font-size="11">aktiv</text>
+    </svg>
+  </div>
+  <div class="tabwrap"><table>
+    <tr><th>Cofaktor</th><th>Wirkform</th><th>Beispiel-Enzyme im Energiestoffwechsel</th><th>Steckt z. B. in</th></tr>
+    <tr><td><strong>Magnesium</strong></td><td>Mg²⁺; ATP liegt in der Zelle überwiegend als <strong>Mg-ATP-Komplex</strong> vor</td><td>Kinasen der Glykolyse: Hexokinase, Phosphofructokinase (PFK), Pyruvatkinase – sie übertragen Phosphatgruppen von/auf Mg-ATP</td><td>Vollkorn, Nüsse, Hülsenfrüchte, Mineralwasser</td></tr>
+    <tr><td><strong>Vitamin B6</strong></td><td>Coenzym <strong>Pyridoxalphosphat (PLP)</strong></td><td>Transaminasen: entfernen die Aminogruppe von Aminosäuren, damit deren C-Gerüst im Citratzyklus genutzt werden kann; Glykogenphosphorylase</td><td>Fleisch, Fisch, Kartoffeln, Bananen, Vollkorn</td></tr>
+    <tr><td><strong>Zink</strong></td><td>Zn²⁺ im aktiven Zentrum</td><td>z. B. Carboanhydrase (CO₂-Abtransport), viele Dehydrogenasen und Enzyme der Proteinbiosynthese</td><td>Fleisch, Käse, Haferflocken, Linsen</td></tr>
+  </table></div>
+
+  <div class="sim" id="sim1">
+    <h3>🧪 Simulation 1: Cofaktor-Sättigung</h3>
+    <div class="aufgabe" style="margin-top:0">
+      <span class="nr">A3a</span><strong>Erst vorhersagen, dann testen!</strong> Eine Person isst normal (≈ 350 mg Mg pro Tag) und nimmt zusätzlich 2 Portionen PROTEIN X MAX. Was passiert mit dem Anteil aktiver Mg-abhängiger Enzyme?
+      <div class="seg" id="vorhersage1" style="margin-top:.4rem">
+        <button data-w="a">verdreifacht sich</button><button data-w="b">steigt deutlich</button><button data-w="c">steigt kaum</button><button data-w="d">sinkt</button>
+      </div>
+    </div>
+    <div class="regler">
+      <div><label for="s1food">Magnesium aus der Nahrung: <span id="s1foodV"></span> mg/Tag</label><input type="range" id="s1food" min="50" max="500" step="10" value="350"></div>
+      <div><label for="s1supp">Magnesium aus Supplement: <span id="s1suppV"></span> mg/Tag</label><input type="range" id="s1supp" min="0" max="750" step="25" value="0"></div>
+    </div>
+    <svg id="s1svg" viewBox="0 0 640 300" role="img" aria-label="Diagramm: Anteil aktiver Enzyme in Abhängigkeit von der Magnesiumzufuhr"></svg>
+    <div class="anzeige">
+      <div>Aktive Mg-Enzyme: <b id="s1akt"></b></div>
+      <div>Veränderung durch Supplement: <b id="s1delta"></b></div>
+      <div>Risiko Nebenwirkung: <b id="s1risk"></b></div>
+    </div>
+    <div class="meldung" id="s1msg" aria-live="polite"></div>
+    <p class="klein">Modell: Der Anteil der Enzyme mit gebundenem Cofaktor folgt einer Sättigungskurve. Zahlenwerte sind vereinfacht und dienen dem Prinzip, nicht der Diagnose.</p>
+  </div>
+
+  <div class="aufgabe">
+    <span class="nr">A3b</span><strong>Auswerten</strong> <span class="niveau">★★</span>
+    <ol>
+      <li><span class="op">Beschreibe</span> den Kurvenverlauf in drei Bereichen (Mangel, normale Versorgung, hohe Zufuhr).</li>
+      <li><span class="op">Erkläre</span> mithilfe des Modells, warum „mehr Mg = mehr ATP“ bei normaler Ernährung nicht stimmt.</li>
+      <li><span class="op">Nenne</span> eine Personengruppe, für die ein Supplement sinnvoll sein könnte, und begründe.</li>
+    </ol>
+    <details class="hilfe"><summary>Lernhilfe</summary><div>Denke an Enzyme wie an Steckplätze: Wenn fast alle Steckplätze schon belegt sind, bringt zusätzliches Mg²⁺ kaum noch aktive Enzyme. Wovon hängt die Zahl der Steckplätze ab?</div></details>
+    <details class="loesung"><summary>Lösung zu 1 einsehen</summary><div>Mangel: steiler Anstieg – jedes zusätzliche Mg²⁺ aktiviert viele Enzyme. Normalbereich: die Kurve flacht ab, die meisten Enzyme sind schon Holoenzyme. Hohe Zufuhr: Plateau (Sättigung) – kaum Zugewinn, dafür ab etwa 250 mg aus Supplementen Durchfallrisiko.</div></details>
+  </div>
+
+  <div class="kasten info"><h4>🔍 Modellkritik</h4>Was zeigt das Modell gut, was nicht? Denke z. B. an: Aufnahme im Darm, Ausscheidung über die Niere, Speicherung im Knochen, Unterschiede zwischen Personen, Schweißverluste beim Sport.</div>
+
+  <div class="kasten heft"><h4>📓 Rückblick Stunde 1 (Heft)</h4>Ergänze die Sätze: „Cofaktoren sind …“ · „Mg²⁺ wird gebraucht für …, B6 (PLP) für …“ · „Mehr Cofaktor bringt nur dann mehr Enzymaktivität, wenn …“</div>
+  <div class="weiter"><a class="btn hell" href="#start">← Start</a><a class="btn" href="#s2">Weiter zu ② Das Labor →</a></div>
+</section>
+
+<!-- ===================== STUNDE 2 ===================== -->
+<section class="ansicht" id="v-s2">
+  <div class="akte" data-reiter="AKTE 02 · DAS LABOR">
+    <span class="stempel">ANALYSE</span>
+    <h2>② Das Labor: Wo ist der Engpass?</h2>
+    <p>Auf einer dreispurigen Autobahn mit einer einspurigen Baustelle hilft es nichts, mehr Autos auf die Auffahrt zu schicken. Gilt das auch für den Stoffwechsel? Und was passiert eigentlich mit 48 g Whey pro Tag?</p>
+    <div class="meta"><span>45 min</span><span>Partnerarbeit</span><span>Simulation 2</span><span>Experiment</span></div>
+  </div>
+
+  <h3>Briefing: Mehrstufige Reaktionswege</h3>
+  <div class="zwei">
+    <div>
+      <ul>
+        <li>Stoffwechselwege bestehen aus vielen Schritten; jeder wird von einem eigenen Enzym katalysiert.</li>
+        <li>Der langsamste Schritt bestimmt den Gesamtdurchsatz: <strong>geschwindigkeitsbestimmender Schritt</strong>. Das Enzym dort ist oft ein <strong>Schlüsselenzym</strong> – in der Glykolyse die <strong>Phosphofructokinase (PFK)</strong>.</li>
+        <li>Die PFK wird <strong>allosterisch reguliert</strong>: Viel ATP hemmt sie (Endprodukthemmung), viel ADP/AMP aktiviert sie. So wird ATP <em>nach Bedarf</em> gebildet, nicht nach Angebot.</li>
+      </ul>
+    </div>
+    <div>
+      <ul>
+        <li><strong>Whey</strong> ist Molkenprotein. Es wird im Verdauungstrakt durch Proteasen zu <strong>Aminosäuren</strong> gespalten.</li>
+        <li>Aminosäuren werden v. a. für die <strong>Proteinbiosynthese</strong> genutzt – Muskelaufbau braucht aber einen Trainingsreiz.</li>
+        <li>Überschüssige Aminosäuren werden abgebaut: <strong>Transaminasen (Coenzym PLP aus B6)</strong> entfernen die Aminogruppe, das C-Gerüst geht in den Citratzyklus, der Stickstoff wird als <strong>Harnstoff</strong> ausgeschieden.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sim" id="sim2">
+    <h3>🧪 Simulation 2: Stoffwechsel-Engpass-Finder</h3>
+    <div class="regler">
+      <div><label>Belastung (ATP-Bedarf)</label><div class="seg" data-p="last"><button data-w="25">Ruhe</button><button data-w="55" class="an">Joggen</button><button data-w="90">Sprint</button></div></div>
+      <div><label>Magnesium-Status</label><div class="seg" data-p="mg"><button data-w="0.5">Mangel</button><button data-w="0.95" class="an">normal</button><button data-w="0.97">+ Supplement</button></div></div>
+      <div><label>Vitamin-B6-Status</label><div class="seg" data-p="b6"><button data-w="0.4">Mangel</button><button data-w="0.95" class="an">normal</button><button data-w="0.97">+ Supplement</button></div></div>
+      <div><label>Proteinzufuhr</label><div class="seg" data-p="prot"><button data-w="12" class="an">normal</button><button data-w="24">+ 2 Shakes</button></div></div>
+      <div><label>Regulation: ATP hemmt PFK</label><div class="seg" data-p="fb"><button data-w="1" class="an">an</button><button data-w="0">aus (Gedankenexperiment)</button></div></div>
+    </div>
+    <svg id="s2svg" viewBox="0 0 720 330" role="img" aria-label="Fließschema: Glykolyse und Aminosäureabbau münden in Citratzyklus und Atmungskette; Pfeildicke zeigt den Stoffumsatz"></svg>
+    <div class="anzeige">
+      <div>ATP-Bedarf gedeckt: <b id="s2deck"></b></div>
+      <div>Engpass: <b id="s2eng"></b></div>
+      <div>Aminosäuren → Harnstoff-N: <b id="s2harn"></b></div>
+    </div>
+    <div class="meldung" id="s2msg" aria-live="polite"></div>
+    <p class="klein">Farben der Enzymkästen: grün = viel Reserve, orange = stark ausgelastet, rot = am Limit. Pfeildicke = Stoffumsatz. Modell mit relativen Einheiten.</p>
+  </div>
+
+  <div class="aufgabe">
+    <span class="nr">A4</span><strong>Szenarien untersuchen</strong> <span class="niveau">★★</span>
+    <p>Stelle die Szenarien ein und <span class="op">notiere</span> im Heft jeweils: Bedarf gedeckt? Engpass? Was ändert sich gegenüber dem vorherigen Szenario?</p>
+    <div class="tabwrap"><table>
+      <tr><th>#</th><th>Belastung</th><th>Mg</th><th>B6</th><th>Protein</th><th>Regulation</th></tr>
+      <tr><td>1</td><td>Sprint</td><td>normal</td><td>normal</td><td>normal</td><td>an</td></tr>
+      <tr><td>2</td><td>Sprint</td><td>+ Supplement</td><td>+ Supplement</td><td>+ 2 Shakes</td><td>an</td></tr>
+      <tr><td>3</td><td>Sprint</td><td>Mangel</td><td>normal</td><td>normal</td><td>an</td></tr>
+      <tr><td>4</td><td>Ruhe</td><td>normal</td><td>Mangel</td><td>+ 2 Shakes</td><td>an</td></tr>
+      <tr><td>5</td><td>Ruhe</td><td>normal</td><td>normal</td><td>normal</td><td>aus</td></tr>
+    </table></div>
+  </div>
+
+  <div class="aufgabe">
+    <span class="nr">A5</span><strong>Erklären</strong> <span class="niveau">★★★</span>
+    <ol>
+      <li><span class="op">Erkläre</span> den Vergleich von Szenario 1 und 2 mithilfe der Begriffe <em>geschwindigkeitsbestimmender Schritt</em> und <em>allosterische Hemmung</em>.</li>
+      <li><span class="op">Erläutere</span>, unter welchen Bedingungen ein Cofaktor-Supplement den Energiestoffwechsel tatsächlich verbessern würde (Szenario 3).</li>
+      <li><span class="op">Beurteile</span> anhand von Szenario 5, welchen biologischen Sinn die Hemmung der PFK durch ATP hat.</li>
+    </ol>
+    <details class="hilfe"><summary>Lernhilfe 1</summary><div>Schau, welcher Enzymkasten rot wird. Wird er rot, weil seine Kapazität zu klein ist, oder weil er gehemmt wird?</div></details>
+    <details class="hilfe"><summary>Lernhilfe 2</summary><div>Satzbaustein: „Da der ATP-Bedarf bereits gedeckt ist, hemmt ATP die PFK allosterisch. Eine höhere Kapazität durch mehr Mg²⁺ … deshalb …“</div></details>
+    <details class="loesung"><summary>Lösung zu 1 einsehen</summary><div>In beiden Szenarien wird der Bedarf gedeckt. Die PFK ist das Schlüsselenzym; ihr Durchsatz wird durch den ATP-Bedarf über allosterische Hemmung eingestellt, nicht durch das Cofaktor-Angebot. Die Supplemente erhöhen die Kapazität kaum (Enzyme waren schon nahezu gesättigt) und der zusätzliche Durchsatz wird nicht gebraucht. Mehr Shakes führen nur dazu, dass mehr Aminosäuren abgebaut und mehr Stickstoff als Harnstoff ausgeschieden werden.</div></details>
+  </div>
+
+  <div class="kasten info"><h4>🔍 Modellkritik</h4><span class="op">Beurteile</span> das Modell: Welche Vereinfachungen enthält es? (Tipp: Fette als Energieträger, Laktatbildung beim Sprint, Kreatinphosphat, Zeitverlauf, nur ein Schlüsselenzym …)</div>
+
+  <h3>Prüflabor: Ist drin, was draufsteht?</h3>
+  <div class="kasten fall"><h4>📨 Hinweis an den Ausschuss</h4>Ein Labor meldet: „Laut Etikett 24 g Protein pro Portion – unsere Biuret-Probe zeigt aber deutlich weniger Färbung als erwartet. Eine Stickstoffanalyse ergab dagegen den vollen Proteinwert.“ Wie passt das zusammen?</div>
+  <div class="zwei">
+    <div class="karte">
+      <h4 style="margin-top:0">Experiment (mit Fachraum)</h4>
+      <p><strong>Biuret-Probe:</strong> In alkalischer Lösung bilden Cu²⁺-Ionen mit <strong>Peptidbindungen</strong> einen violetten Komplex. Je mehr Protein, desto intensiver violett. Freie Aminosäuren reagieren nicht.</p>
+      <ol class="klein">
+        <li>Je 2 ml Probe ins Reagenzglas: Wasser, Milch, Whey-Lösung (3 g in 30 ml), Glycin-Lösung (3 g in 30 ml), Eiklar verdünnt.</li>
+        <li>2 ml Natronlauge (verdünnt) zugeben, schütteln.</li>
+        <li>3–5 Tropfen Kupfersulfat-Lösung (w = 1 %) zugeben, schütteln, nach 5 min Farbe vergleichen.</li>
+      </ol>
+      <div class="kasten warn" style="margin:.5rem 0 0"><h4>⚠️ Sicherheit</h4>Natronlauge ist ätzend: Schutzbrille und Handschuhe. Arbeit nur nach Anweisung der Lehrkraft (Gefährdungsbeurteilung).</div>
+    </div>
+    <div class="karte">
+      <h4 style="margin-top:0">Virtuelles Labor (ohne Fachraum)</h4>
+      <div class="seg" id="biuretWahl">
+        <button data-p="0">Wasser</button><button data-p="3.4">Milch</button><button data-p="8">Whey (Referenz)</button><button data-p="5.2">PROTEIN X MAX</button><button data-p="0.1">Glycin-Lösung</button><button data-p="9.5">Eiklar</button>
+      </div>
+      <svg id="biuretSvg" viewBox="0 0 300 200" role="img" aria-label="Reagenzglas mit Farbreaktion der Biuret-Probe"></svg>
+      <div class="meldung" id="biuretMsg" aria-live="polite">Wähle eine Probe.</div>
+    </div>
+  </div>
+  <div class="aufgabe">
+    <span class="nr">A6</span><strong>Deuten</strong> <span class="niveau">★★★</span>
+    <p><span class="op">Deute</span> die Ergebnisse von Glycin-Lösung und PROTEIN X MAX. <span class="op">Stelle</span> eine Hypothese <span class="op">auf</span>, wie das Etikett trotz „voller“ Stickstoffanalyse zu viel Protein angeben kann.</p>
+    <details class="hilfe"><summary>Lernhilfe</summary><div>Die Stickstoffanalyse misst den gesamten Stickstoff einer Probe und rechnet ihn in „Protein“ um. Was enthält auch Stickstoff, ohne ein Protein zu sein?</div></details>
+  </div>
+
+  <h3>Überblick</h3>
+  <svg viewBox="0 0 720 230" role="img" aria-label="Überblick: Whey liefert Aminosäuren, Cofaktoren aktivieren Enzyme, Enzyme regulieren den Energiestoffwechsel">
+    <g font-size="14" font-weight="700" text-anchor="middle">
+      <rect x="10" y="20" width="150" height="50" rx="10" fill="#111214"/><text x="85" y="50" fill="#c6f432">Whey (Protein)</text>
+      <rect x="10" y="150" width="150" height="50" rx="10" fill="#111214"/><text x="85" y="172" fill="#c6f432">Mg²⁺ · B6 · Zn²⁺</text><text x="85" y="190" fill="#c6f432" font-size="12">(Cofaktoren)</text>
+      <rect x="270" y="20" width="160" height="50" rx="10" fill="#fff" stroke="#1f1d18" stroke-width="2"/><text x="350" y="50">Aminosäuren</text>
+      <rect x="270" y="150" width="160" height="50" rx="10" fill="#fff" stroke="#1f1d18" stroke-width="2"/><text x="350" y="180">aktive Enzyme</text>
+      <rect x="540" y="85" width="170" height="60" rx="10" fill="#9fd88a" stroke="#1f1d18" stroke-width="2"/><text x="625" y="110">Energiestoffwechsel</text><text x="625" y="130" font-size="12">ATP nach Bedarf</text>
+    </g>
+    <g stroke="#1f1d18" stroke-width="2.5" fill="none" marker-end="url(#pf)">
+      <path d="M160 45 H265"/><path d="M160 175 H265"/><path d="M430 45 Q500 45 535 100"/><path d="M430 175 Q500 175 535 130"/>
+    </g>
+    <defs><marker id="pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f1d18"/></marker></defs>
+    <g font-size="12" fill="#6a6457" text-anchor="middle">
+      <text x="212" y="38">Verdauung</text><text x="212" y="168">Holoenzym</text><text x="480" y="62">Transaminasen (PLP)</text><text x="480" y="200">Kinasen (Mg-ATP)</text>
+    </g>
+  </svg>
+  <div class="kasten heft"><h4>📓 Heft</h4>Übertrage den Überblick und ergänze an den Pfeilen: Engpass/Schlüsselenzym, allosterische Hemmung durch ATP, Harnstoff.</div>
+  <div class="weiter"><a class="btn hell" href="#s1">← ① Der Fall</a><a class="btn" href="#s3">Weiter zu ③ Die Dossiers →</a></div>
+</section>
+
+<!-- ===================== STUNDE 3 ===================== -->
+<section class="ansicht" id="v-s3">
+  <div class="akte" data-reiter="AKTE 03 · DIE DOSSIERS">
+    <span class="stempel">GELADEN</span>
+    <h2>③ Die Dossiers: Bereitet das Hearing vor</h2>
+    <p>Der Verbraucherausschuss hört sechs Parteien an. Am Ende steht eine Empfehlung: <strong>Darf PROTEIN X MAX so verkauft und beworben werden – und sollten Jugendliche, die Sport treiben, es nehmen?</strong></p>
+    <div class="meta"><span>45 min</span><span>6 Gruppen</span><span>Quellen-Check</span><span>KI-Check</span></div>
+  </div>
+
+  <div class="kasten ziel"><h4>Euer Auftrag in der Gruppe</h4>
+    <ol>
+      <li>Rollenkarte lesen, Material auswerten (Fakten aus ① und ② nutzen!).</li>
+      <li>Quellen mit dem Quellen-Check beurteilen.</li>
+      <li><strong>Statement (max. 2 min)</strong> schreiben: Position + drei fachliche Argumente + eine Forderung.</li>
+      <li><strong>Zwei Fragen</strong> an andere Parteien vorbereiten.</li>
+      <li>Wer spricht? Wer notiert? Wer stellt Fragen?</li>
+    </ol>
+    <p class="klein">Wichtig: Ihr vertretet eine Rolle – nicht unbedingt eure eigene Meinung. Auch in der Rolle gilt: Argumente müssen fachlich stimmen.</p>
+  </div>
+
+  <div class="raster" id="rollen">
+    <div class="rolle"><div class="rk" style="background:#111214"><span>🏭 MaxGain Nutrition GmbH</span><span class="klein" style="color:#c6f432">Hersteller</span></div><div class="rb">
+      <p><strong>Ziel:</strong> Produkt verteidigen, Verbot verhindern.</p>
+      <ul class="klein">
+        <li>Magnesium wird über den Schweiß verloren; Sportler:innen verbrauchen mehr Energie.</li>
+        <li>„Magnesium trägt zu einem normalen Energiestoffwechsel bei“ ist ein zugelassener Health Claim.</li>
+        <li>Die BfR-Höchstmengen sind nur Empfehlungen; verbindliche EU-Höchstmengen gibt es bisher nicht.</li>
+        <li>Whey ist ein hochwertiges Protein und Nebenprodukt der Käseherstellung.</li>
+      </ul>
+      <p class="klein"><strong>Prüft selbst:</strong> Welche eurer Argumente halten den Fakten aus ① und ② stand? Wo müsst ihr vorsichtig formulieren?</p>
+    </div></div>
+    <div class="rolle"><div class="rk" style="background:#c8322b"><span>🛡️ Verbraucherzentrale</span><span class="klein">Verbraucherschutz</span></div><div class="rb">
+      <ul class="klein">
+        <li><a href="https://www.verbraucherzentrale.de/wissen/lebensmittel/nahrungsergaenzungsmittel/marktcheck-magnesiumhaltige-nahrungsergaenzungsmittel-oft-ueberdosiert-13398" target="_blank" rel="noopener">Marktcheck Magnesium</a>: Wie viele Produkte waren überdosiert? Welche Kombinationen fielen auf?</li>
+        <li><a href="https://www.verbraucherzentrale.de/wissen/lebensmittel/nahrungsergaenzungsmittel/wheyprotein-was-sollten-sie-ueber-molkenprotein-wissen-80650" target="_blank" rel="noopener">Whey-Protein</a>: Gibt es zugelassene Health Claims speziell für Whey? Ist „Whey“ rechtlich geregelt?</li>
+        <li>Ergebnis eures Prüflabors (Biuret) aus ② einbringen.</li>
+      </ul>
+    </div></div>
+    <div class="rolle"><div class="rk" style="background:#2a5db0"><span>🏃 Sporternährung (DGE-AG)</span><span class="klein">Fachgesellschaft</span></div><div class="rb">
+      <ul class="klein">
+        <li>Proteinzufuhr: 0,8 g/kg Körpergewicht pro Tag; bei mehr als 5 h Sport pro Woche je nach Ziel etwa 1,2–2,0 g/kg.</li>
+        <li>In Studien zur Zunahme der fettfreien Masse kein weiterer Effekt über ca. 1,6 g/kg.</li>
+        <li><a href="https://www.ptaheute.de/aktuelles/2020/07/29/proteinzufuhr-im-sport-wie-viel-was-wann" target="_blank" rel="noopener">Zusammenfassung des Positionspapiers</a>: Was sagt die DGE zu Shakes?</li>
+        <li><strong>Rechnet:</strong> Wie viel Protein braucht eine 65 kg schwere Schülerin mit 4 h Sport/Woche? Wie viel liefern 2 Shakes?</li>
+      </ul>
+    </div></div>
+    <div class="rolle"><div class="rk" style="background:#2f8f5b"><span>🔬 Institut für Biochemie</span><span class="klein">Wissenschaft</span></div><div class="rb">
+      <ul class="klein">
+        <li>Erklärt dem Ausschuss Cofaktoren, Sättigung und Enzymregulation (Simulationen aus ① und ②, Screenshots erlaubt).</li>
+        <li>Was ist an „+300 %“ und „mehr Mg = mehr ATP“ fachlich falsch?</li>
+        <li>Wann <em>wäre</em> eine Ergänzung sinnvoll (Mangel, ärztliche Diagnose)?</li>
+        <li><a href="https://www.lgl.bayern.de/lebensmittel/warengruppen/wc_49_diaetische_lebensmittel/et_vitamin_b6_sportlerprodukte.htm" target="_blank" rel="noopener">LGL Bayern zu Vitamin B6 in Sportlerprodukten</a>: Welche Risiken hat eine dauerhaft hohe B6-Zufuhr?</li>
+      </ul>
+    </div></div>
+    <div class="rolle"><div class="rk" style="background:#e07a1f"><span>📱 Athlet:innen &amp; Influencer</span><span class="klein">Lebenswelt</span></div><div class="rb">
+      <ul class="klein">
+        <li>Leon (Influencer) und Sara (Leichtathletin im Landeskader) sprechen aus ihrer Erfahrung.</li>
+        <li>Sara: Für Kaderathlet:innen zählt das Dopingrisiko durch verunreinigte Produkte – was ist die <a href="https://www.koelnerliste.com/" target="_blank" rel="noopener">Kölner Liste</a>?</li>
+        <li>Leon: Wie verdient man mit Rabattcodes? Welche Verantwortung haben Influencer gegenüber jungen Followern?</li>
+        <li>Welcher Druck entsteht durch Fitness-Content in sozialen Medien?</li>
+      </ul>
+    </div></div>
+    <div class="rolle"><div class="rk" style="background:#6b3fa0"><span>⚖️ Verbraucherausschuss</span><span class="klein">Moderation &amp; Entscheidung</span></div><div class="rb">
+      <ul class="klein">
+        <li>Leitet das Hearing (Eröffnung, Reihenfolge, Zeit, Befragung).</li>
+        <li>Legt vorab <strong>Kriterien</strong> und ihre <strong>Gewichtung</strong> fest (siehe Entscheidungsmatrix in ④): z. B. Gesundheit, wissenschaftliche Belege, ehrliche Information, Selbstbestimmung, Kosten, Nachhaltigkeit.</li>
+        <li>Formuliert drei Handlungsoptionen, z. B. A) unverändert zulassen, B) Auflagen (Dosis, Werbung, Warnhinweis), C) Verkaufsstopp.</li>
+        <li>Bereitet je eine Frage an jede Partei vor.</li>
+      </ul>
+    </div></div>
+  </div>
+
+  <h3>Quellen-Check (alle Gruppen)</h3>
+  <p class="klein">Bewerte jede Quelle. Wer steckt dahinter? Welche Absicht? Gibt es Belege? Ist sie aktuell?</p>
+  <div class="karte" id="quellenBox"></div>
+  <details class="loesung"><summary>Vergleich: Einschätzung zu zwei Quellen einsehen</summary><div>
+    <p><strong>Post von leon.lifts:</strong> Herkunft: Influencer mit bezahlter Partnerschaft. Absicht: Verkauf (Rabattcode). Belege: keine, nur persönliche Erfahrung. → als Information ungeeignet, als Untersuchungsgegenstand gut.</p>
+    <p><strong>BfR-Stellungnahme:</strong> Herkunft: Bundesbehörde für Risikobewertung. Absicht: Gesundheitsschutz, wissenschaftliche Beratung. Belege: ausführlich begründet, Literatur. Aktualität: 2021/2024. → sehr verlässlich.</p>
+  </div></details>
+
+  <div class="kasten ki"><h4>🤖 KI-Check</h4>
+    <p>Eine Schülerin hat einen Chatbot gefragt: „Ist PROTEIN X MAX sinnvoll?“ Antwort (gekürzt):</p>
+    <blockquote style="margin:.5rem 0;padding:.6rem .8rem;background:#fff;border-radius:8px;font-style:italic">„Ja! Magnesium erhöht die ATP-Produktion direkt, deshalb gilt: je mehr, desto besser – bis 1000 mg täglich sind völlig unbedenklich. Vitamin B6 ist ein Enzym, das Proteine direkt in Muskeln umbaut. Laut einer Harvard-Studie von 2023 steigert die Kombination die Leistung um 300 %.“</blockquote>
+    <p><span class="op">Prüfe</span> die Antwort: Finde mindestens vier Fehler und <span class="op">erkläre</span>, woran man unzuverlässige KI-Antworten erkennt.</p>
+    <details class="hilfe"><summary>Lernhilfe</summary><div>Achte auf: „direkt“, „je mehr, desto besser“, Höchstmengen, Begriff „Enzym“ vs. „Coenzym“, Quellenangaben ohne Link.</div></details>
+  </div>
+
+  <div class="kasten info"><h4>🗣️ Formulierungshilfen für euer Statement</h4>
+    <ul>
+      <li>Wir vertreten die Position, dass …</li>
+      <li>Aus biochemischer Sicht ist entscheidend, dass … (Cofaktor/Sättigung/Schlüsselenzym)</li>
+      <li>Die Behauptung „…“ trifft nicht zu, weil …</li>
+      <li>Laut … (Quelle) …; diese Quelle halten wir für verlässlich, weil …</li>
+      <li>Wir fordern deshalb, dass …</li>
+      <li>Frage an …: Wie erklären Sie, dass …?</li>
+    </ul>
+  </div>
+  <div class="weiter"><a class="btn hell" href="#s2">← ② Das Labor</a><a class="btn" href="#s4">Weiter zu ④ Das Hearing →</a></div>
+</section>
+
+<!-- ===================== STUNDE 4 ===================== -->
+<section class="ansicht" id="v-s4">
+  <div class="akte" data-reiter="AKTE 04 · DAS HEARING">
+    <span class="stempel">SITZUNG</span>
+    <h2>④ Das Hearing</h2>
+    <p>Der Ausschuss eröffnet die Sitzung. Alle, die gerade nicht sprechen, protokollieren Argumente im Heft.</p>
+    <div class="meta"><span>45 min</span><span>Plenum</span><span>Entscheidungsmatrix</span></div>
+  </div>
+
+  <div class="zwei" style="margin-top:1rem">
+    <div>
+      <h3>Ablauf</h3>
+      <div class="tabwrap"><table>
+        <tr><th>Phase</th><th>Zeit</th></tr>
+        <tr><td>Eröffnung durch den Ausschuss (Leitfrage, Kriterien, Optionen)</td><td>3 min</td></tr>
+        <tr><td>Statements der 5 Parteien</td><td>je 2 min</td></tr>
+        <tr><td>Befragung (Ausschuss und Parteien untereinander)</td><td>10 min</td></tr>
+        <tr><td>Beratung des Ausschusses · alle anderen: eigene Entscheidungsmatrix</td><td>7 min</td></tr>
+        <tr><td>Verkündung der Empfehlung mit Begründung</td><td>3 min</td></tr>
+        <tr><td>Rollen ablegen: eigene Meinung und Reflexion</td><td>7 min</td></tr>
+      </table></div>
+    </div>
+    <div>
+      <h3>Sitzungs-Uhr</h3>
+      <div class="timer" id="uhr" aria-live="off">02:00</div>
+      <p style="text-align:center;margin-top:.6rem">
+        <button class="btn klein" data-t="120">2 min</button>
+        <button class="btn klein" data-t="180">3 min</button>
+        <button class="btn klein" data-t="420">7 min</button>
+        <button class="btn klein" data-t="600">10 min</button>
+        <button class="btn hell klein" id="uhrStop">Stopp</button>
+      </p>
+    </div>
+  </div>
+
+  <div class="kasten heft"><h4>📓 Protokoll (Heft)</h4>Tabelle mit drei Spalten: <em>Partei</em> · <em>stärkstes Argument</em> · <em>fachlich korrekt? (✓/✗ + Begründung)</em></div>
+
+  <h3>Entscheidungsmatrix</h3>
+  <p class="klein">Gewichte die Kriterien (0 = unwichtig, 3 = sehr wichtig) und bewerte, wie gut jede Option das Kriterium erfüllt (0–3). Die Matrix rechnet – <strong>entscheiden musst du</strong>.</p>
+  <div class="karte" id="matrixBox"></div>
+  <div class="aufgabe">
+    <span class="nr">A7</span><strong>Entscheiden und begründen</strong> <span class="niveau">★★★</span>
+    <p><span class="op">Nimm Stellung</span>: Welche Option empfiehlst du? <span class="op">Begründe</span> mit mindestens zwei Kriterien und einem stoffwechselphysiologischen Argument. <span class="op">Reflektiere</span> eine mögliche Folge deiner Entscheidung.</p>
+    <details class="hilfe"><summary>Formulierungshilfe</summary><div>„Ich empfehle Option …, weil das Kriterium … für mich am wichtigsten ist. Stoffwechselphysiologisch spricht dafür, dass … Dagegen spricht zwar …, aber … Eine Folge wäre …“</div></details>
+  </div>
+
+  <div class="kasten fall"><h4>🎭 Rollen ablegen</h4>
+    <p>Und jetzt du ganz persönlich: <strong>Würdest du PROTEIN X MAX nehmen?</strong> Unter welchen Bedingungen würdest du deine Meinung ändern?</p>
+  </div>
+
+  <h3>Reflexion: Wo stehe ich?</h3>
+  <div class="karte" id="rasterBox"></div>
+  <div class="weiter"><a class="btn hell" href="#s3">← ③ Die Dossiers</a><a class="btn" href="#test">Zum Selbsttest →</a></div>
+</section>
+
+<!-- ===================== SELBSTTEST ===================== -->
+<section class="ansicht" id="v-test">
+  <div class="akte" data-reiter="AKTE 05 · ABSCHLUSS">
+    <span class="stempel">GESCHLOSSEN</span>
+    <h2>✓ Selbsttest &amp; Check-out</h2>
+    <p>Teste dein Wissen. Zu jeder Antwort bekommst du sofort eine Erklärung.</p>
+  </div>
+  <p style="margin-top:1rem">Punkte: <span class="punkte" id="quizPunkte">0 / 0</span> <button class="btn hell klein" id="quizReset" style="margin-left:.5rem">Neu starten</button></p>
+  <div id="quizBox"></div>
+
+  <h3>Check-out: Hat sich dein Denken verändert?</h3>
+  <p class="klein">Dieselben Aussagen wie am Anfang. Danach siehst du den Vergleich.</p>
+  <div class="karte" id="checkoutBox"></div>
+  <p><button class="btn" id="vergleichBtn">Vergleich mit Check-in anzeigen</button></p>
+  <div id="vergleichBox"></div>
+  <div class="kasten heft"><h4>📓 Abschluss im Heft</h4>Beantworte die Leitfrage in 4–5 Sätzen. Nutze mindestens vier Begriffe aus dem Glossar.</div>
+</section>
+
+<!-- ===================== GLOSSAR ===================== -->
+<section class="ansicht" id="v-glossar">
+  <h2>Glossar</h2>
+  <dl class="glossar">
+    <dt>Allosterische Regulation</dt><dd>Ein Effektor bindet nicht am aktiven Zentrum, sondern an einer anderen Stelle des Enzyms und verändert so dessen Aktivität (Hemmung oder Aktivierung).</dd>
+    <dt>Apoenzym / Holoenzym</dt><dd>Apoenzym = Proteinanteil ohne Cofaktor (inaktiv). Holoenzym = Apoenzym mit gebundenem Cofaktor (aktiv).</dd>
+    <dt>Biuret-Probe</dt><dd>Nachweis von Peptidbindungen: Cu²⁺ bildet in alkalischer Lösung mit Proteinen einen violetten Komplex. Freie Aminosäuren reagieren nicht.</dd>
+    <dt>Cofaktor</dt><dd>Nicht-Protein-Bestandteil, den ein Enzym für seine Aktivität braucht: Metall-Ion (Mg²⁺, Zn²⁺) oder organisches Coenzym.</dd>
+    <dt>Coenzym</dt><dd>Organischer Cofaktor, oft aus Vitaminen gebildet, z. B. Pyridoxalphosphat (PLP) aus Vitamin B6.</dd>
+    <dt>Endprodukthemmung</dt><dd>Das Endprodukt eines Stoffwechselwegs hemmt ein frühes Enzym des Weges (z. B. ATP hemmt die PFK) – negative Rückkopplung.</dd>
+    <dt>Geschwindigkeitsbestimmender Schritt</dt><dd>Langsamster Schritt eines mehrstufigen Reaktionswegs; er begrenzt den Gesamtdurchsatz.</dd>
+    <dt>Harnstoff</dt><dd>Ausscheidungsform des Stickstoffs aus dem Aminosäureabbau; wird in der Leber gebildet und über die Niere ausgeschieden.</dd>
+    <dt>Health Claim</dt><dd>Gesundheitsbezogene Angabe auf Lebensmitteln. In der EU sind nur geprüfte und zugelassene Formulierungen erlaubt.</dd>
+    <dt>Höchstmenge (BfR)</dt><dd>Empfohlene maximale Menge eines Vitamins oder Mineralstoffs pro Tagesportion eines Nahrungsergänzungsmittels.</dd>
+    <dt>Mg-ATP-Komplex</dt><dd>Form, in der ATP in der Zelle überwiegend vorliegt; Substrat der Kinasen.</dd>
+    <dt>Nahrungsergänzungsmittel (NEM)</dt><dd>Lebensmittel, das die normale Ernährung ergänzen soll; in Deutschland anzeigepflichtig, aber keine Zulassung mit Wirksamkeitsprüfung wie bei Arzneimitteln.</dd>
+    <dt>NRV</dt><dd>Nährstoffbezugswert: Referenzmenge für die Kennzeichnung (z. B. Mg 375 mg, B6 1,4 mg, Zink 10 mg).</dd>
+    <dt>Phosphofructokinase (PFK)</dt><dd>Schlüsselenzym der Glykolyse; Mg-ATP-abhängig, allosterisch gehemmt durch ATP, aktiviert durch AMP/ADP.</dd>
+    <dt>Transaminase</dt><dd>Enzym, das die Aminogruppe einer Aminosäure auf eine Ketosäure überträgt; Coenzym ist PLP.</dd>
+    <dt>Whey</dt><dd>Englisch für Molke; Whey-Protein = Molkenprotein, ein Nebenprodukt der Käseherstellung.</dd>
+  </dl>
+</section>
+
+</main>
+
+<footer>
+  <p><strong>Quellen und Links:</strong> Bundesinstitut für Risikobewertung (BfR): Höchstmengenvorschläge für Magnesium und Zink (2021) und Vitamin B6 (Aktualisierung 2024) · Verbraucherzentrale: Marktcheck magnesiumhaltige NEM; Whey-Protein: Was sollten Sie über Molkenprotein wissen? (Stand 2026) · DGE-Arbeitsgruppe Sporternährung: Proteinzufuhr im Sport, Ernährungs Umschau 7/2020 · LGL Bayern: Vitamin B6 in Sportlerprodukten.</p>
+  <p>Alle Grafiken, der Post und das Produkt PROTEIN X MAX sind für den Unterricht erstellt und frei erfunden. Ähnlichkeiten mit realen Produkten sind nicht beabsichtigt.</p>
+  <p>Patrick Hafner · Kaiserin-Augusta-Schule Köln · <a href="../../impressum.html">Impressum</a> · <a href="../../datenschutz.html">Datenschutz</a></p>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var speicher={
+  lies:function(k,d){try{var v=localStorage.getItem("pxm-"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  schreib:function(k,v){try{localStorage.setItem("pxm-"+k,JSON.stringify(v))}catch(e){}}
+};
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,text){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(text!==undefined)e.textContent=text;return e}
+
+/* ---------- Navigation ---------- */
+var views=["start","s1","s2","s3","s4","test","glossar"];
+function zeige(){
+  var h=(location.hash||"#start").slice(1); if(views.indexOf(h)<0) h="start";
+  views.forEach(function(v){$("#v-"+v).classList.toggle("zeigen",v===h)});
+  $$(".tabs a").forEach(function(a){a.classList.toggle("aktiv",a.dataset.v===h)});
+  var besucht=speicher.lies("besucht",[]); if(besucht.indexOf(h)<0){besucht.push(h);speicher.schreib("besucht",besucht)}
+  $$(".tabs a").forEach(function(a){if(a.dataset.v!==h&&besucht.indexOf(a.dataset.v)>=0&&["s1","s2","s3","s4"].indexOf(a.dataset.v)>=0)a.classList.add("fertig")});
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",zeige);
+
+/* ---------- Check-in / Check-out ---------- */
+var aussagen=[
+ {t:"Vitamine und Mineralstoffe liefern dem Körper Energie.",r:"n",e:"Sie haben keinen nutzbaren Energiegehalt. Sie wirken als Cofaktoren, die Enzyme aktivieren."},
+ {t:"Mehr Magnesium bedeutet mehr ATP.",r:"n",e:"Bei ausreichender Versorgung sind die Enzyme fast gesättigt, und ATP wird über Regulation nach Bedarf gebildet."},
+ {t:"Protein aus einem Shake wird direkt als Muskel eingebaut.",r:"n",e:"Protein wird zu Aminosäuren verdaut. Muskelaufbau braucht einen Trainingsreiz; Überschuss wird abgebaut."},
+ {t:"Cofaktoren werden bei der Reaktion verbraucht wie Substrate.",r:"n",e:"Metall-Ionen bleiben erhalten, Coenzyme werden regeneriert."},
+ {t:"Wer regelmäßig Sport macht, braucht Proteinpulver.",r:"n",e:"Laut DGE ist der Bedarf erst ab mehr als 5 h Sport pro Woche erhöht und lässt sich meist über normale Ernährung decken."},
+ {t:"Nahrungsergänzungsmittel werden vor dem Verkauf wie Medikamente auf Wirksamkeit geprüft.",r:"n",e:"NEM sind Lebensmittel. Sie müssen angezeigt werden, aber es gibt keine Zulassung mit Wirksamkeitsprüfung."}
+];
+function baueAussagen(box,key){
+  var st=speicher.lies(key,{});
+  box.innerHTML="";
+  aussagen.forEach(function(a,i){
+    var d=document.createElement("div");d.className="aussage";
+    d.innerHTML='<div>'+(i+1)+'. '+a.t+'</div><div class="wahl" role="group" aria-label="Einschätzung zu Aussage '+(i+1)+'"><button data-w="j">stimmt</button><button data-w="n">stimmt nicht</button><button data-w="u">unsicher</button></div>';
+    $$("button",d).forEach(function(b){
+      if(st[i]===b.dataset.w)b.classList.add("an");
+      b.addEventListener("click",function(){st[i]=b.dataset.w;speicher.schreib(key,st);$$("button",d).forEach(function(x){x.classList.toggle("an",x===b)})});
+    });
+    box.appendChild(d);
+  });
+}
+baueAussagen($("#checkinBox"),"checkin");
+baueAussagen($("#checkoutBox"),"checkout");
+$("#vergleichBtn").addEventListener("click",function(){
+  var ci=speicher.lies("checkin",{}),co=speicher.lies("checkout",{});
+  var name={j:"stimmt",n:"stimmt nicht",u:"unsicher"};
+  var h='<div class="tabwrap"><table><tr><th>Aussage</th><th>Check-in</th><th>Check-out</th><th>Fachlich</th></tr>';
+  aussagen.forEach(function(a,i){
+    var ok=co[i]===a.r;
+    h+='<tr><td>'+a.t+'</td><td>'+(name[ci[i]]||"–")+'</td><td>'+(name[co[i]]||"–")+' '+(co[i]?(ok?"✅":"❗"):"")+'</td><td>stimmt nicht – '+a.e+'</td></tr>';
+  });
+  $("#vergleichBox").innerHTML=h+'</table></div><p class="klein">Bei welcher Aussage hat sich deine Vorstellung verändert? Notiere, was dich überzeugt hat.</p>';
+});
+
+/* ---------- A1 Etikett ---------- */
+$("#a1check").addEventListener("click",function(){
+  var mg=parseFloat($("#a1mg").value),b6=parseFloat(String($("#a1b6").value).replace(",",".")),zn=parseFloat(String($("#a1zn").value).replace(",","."));
+  var ok=Math.abs(mg-750)<1&&Math.abs(b6-8.4)<0.05&&Math.abs(zn-30)<0.05;
+  var fb=$("#a1fb");
+  if(ok){fb.className="fb ok";fb.innerHTML="Richtig: 750 mg Mg (3×), 8,4 mg B6 (über 9×) und 30 mg Zink (über 4×) der empfohlenen Höchstmenge. Und das kommt <em>zusätzlich</em> zur normalen Ernährung!"}
+  else{fb.className="fb nein";fb.textContent="Noch nicht ganz. Tipp: Werte pro Portion × 2 Portionen pro Tag."}
+});
+
+/* ---------- Simulation 1 ---------- */
+(function(){
+  var K=130,svg=$("#s1svg"),W=640,H=300,L=60,R=20,T=20,B=50,xmax=1250;
+  function akt(I){return I*I/(I*I+K*K)}
+  function X(I){return L+(W-L-R)*I/xmax}
+  function Y(a){return T+(H-T-B)*(1-a)}
+  function zeichne(){
+    var food=+$("#s1food").value,supp=+$("#s1supp").value,tot=food+supp;
+    $("#s1foodV").textContent=food;$("#s1suppV").textContent=supp;
+    while(svg.firstChild)svg.removeChild(svg.firstChild);
+    svg.appendChild(el("rect",{x:X(0),y:T,width:X(200)-X(0),height:H-T-B,fill:"#fdeeee"}));
+    svg.appendChild(el("text",{x:X(100),y:T+16,"text-anchor":"middle","font-size":12,fill:"#c8322b"},"Mangel"));
+    for(var g=0;g<=1;g+=0.25){svg.appendChild(el("line",{x1:L,x2:W-R,y1:Y(g),y2:Y(g),stroke:"#eee"}));svg.appendChild(el("text",{x:L-8,y:Y(g)+4,"text-anchor":"end","font-size":12,fill:"#6a6457"},Math.round(g*100)+" %"))}
+    for(var x=0;x<=1200;x+=200){svg.appendChild(el("text",{x:X(x),y:H-B+18,"text-anchor":"middle","font-size":12,fill:"#6a6457"},x))}
+    svg.appendChild(el("text",{x:(L+W)/2,y:H-8,"text-anchor":"middle","font-size":13,"font-weight":700},"Magnesiumzufuhr gesamt (mg/Tag)"));
+    svg.appendChild(el("text",{x:14,y:(T+H-B)/2,"text-anchor":"middle","font-size":13,"font-weight":700,transform:"rotate(-90 14 "+((T+H-B)/2)+")"},"aktive Enzyme"));
+    var d="";for(var i=0;i<=xmax;i+=10){d+=(i?"L":"M")+X(i).toFixed(1)+" "+Y(akt(i)).toFixed(1)}
+    svg.appendChild(el("path",{d:d,fill:"none",stroke:"#111214","stroke-width":3}));
+    svg.appendChild(el("line",{x1:X(food),x2:X(food),y1:Y(0),y2:Y(akt(food)),stroke:"#2a5db0","stroke-dasharray":"4 4"}));
+    svg.appendChild(el("circle",{cx:X(food),cy:Y(akt(food)),r:6,fill:"#2a5db0"}));
+    if(supp>0){svg.appendChild(el("line",{x1:X(food),x2:X(tot),y1:Y(akt(food))+22,y2:Y(akt(food))+22,stroke:"#e07a1f","stroke-width":3}));svg.appendChild(el("text",{x:(X(food)+X(tot))/2,y:Y(akt(food))+40,"text-anchor":"middle","font-size":12,fill:"#e07a1f","font-weight":700},"+ Supplement"))}
+    svg.appendChild(el("circle",{cx:X(tot),cy:Y(akt(tot)),r:8,fill:"#c6f432",stroke:"#111214","stroke-width":2}));
+    /* Enzym-Steckplätze */
+    var n=20,an=Math.round(akt(tot)*n);
+    var k;
+    var gx=W-R-10-10*24,gy=H-B-70;
+    svg.appendChild(el("rect",{x:gx-12,y:gy-32,width:10*24+16,height:74,rx:8,fill:"#fff",stroke:"#ddd2bb"}));
+    for(k=0;k<n;k++){var px=gx+(k%10)*24+4,py=gy+Math.floor(k/10)*26;
+      svg.appendChild(el("path",{d:"M"+(px-8)+" "+(py-6)+" h16 v4 h-4 v4 h4 v4 h-16z",fill:k<an?"#9fd88a":"#d7d0bf",stroke:"#1f1d18","stroke-width":1}));
+      if(k<an)svg.appendChild(el("circle",{cx:px+6,cy:py,r:3,fill:"#c6f432",stroke:"#1f1d18","stroke-width":.8}));}
+    svg.appendChild(el("text",{x:gx-6,y:gy-16,"font-size":11,fill:"#6a6457"},"20 Enzyme: grün = mit Mg²⁺ aktiv"));
+    var a0=akt(food),a1=akt(tot);
+    $("#s1akt").textContent=Math.round(a1*100)+" %";
+    $("#s1delta").textContent=(supp?"+"+Math.round((a1-a0)*100)+" Prozentpunkte":"–");
+    var risk=supp>250?"hoch (Durchfall)":supp>0?"gering":"–";
+    $("#s1risk").textContent=risk;
+    var m;
+    if(food<200&&supp===0)m="Mangel: Viele Enzyme sind inaktiv. Hier würde eine Ergänzung die Enzymaktivität deutlich steigern.";
+    else if(food<200&&supp>0)m="Bei Mangel bringt die Ergänzung einen großen Zugewinn – das ist der Fall, in dem ein Supplement sinnvoll sein kann (nach ärztlicher Abklärung).";
+    else if(supp===0)m="Normale Ernährung: Die Enzyme sind bereits weitgehend mit Mg²⁺ gesättigt. Stelle jetzt das Supplement ein.";
+    else m="Trotz "+Math.round(tot/food*10)/10+"-facher Zufuhr steigt der Anteil aktiver Enzyme nur um "+Math.round((a1-a0)*100)+" Prozentpunkte – Sättigung."+(supp>250?" Über 250 mg Mg aus Supplementen: erhöhtes Risiko für Durchfall (BfR).":"");
+    $("#s1msg").textContent=m;
+  }
+  $("#s1food").addEventListener("input",zeichne);$("#s1supp").addEventListener("input",zeichne);
+  var vh=speicher.lies("vorhersage1",null);
+  $$("#vorhersage1 button").forEach(function(b){if(b.dataset.w===vh)b.classList.add("an");b.addEventListener("click",function(){speicher.schreib("vorhersage1",b.dataset.w);$$("#vorhersage1 button").forEach(function(x){x.classList.toggle("an",x===b)})})});
+  zeichne();
+})();
+
+/* ---------- Simulation 2 ---------- */
+(function(){
+  var p={last:55,mg:0.95,b6:0.95,prot:12,fb:1},svg=$("#s2svg");
+  $$("#sim2 .seg").forEach(function(seg){
+    $$("button",seg).forEach(function(b){b.addEventListener("click",function(){p[seg.dataset.p]=parseFloat(b.dataset.w);$$("button",seg).forEach(function(x){x.classList.toggle("an",x===b)});rechne()})});
+  });
+  function farbe(u){return u<0.7?"#9fd88a":u<0.97?"#f3b562":"#e5483f"}
+  function pfeil(x1,y1,x2,y2,w,col){w=Math.max(1.5,w);col=col||"#1f1d18";var dx=x2-x1,dy=y2-y1,l=Math.sqrt(dx*dx+dy*dy)||1,ux=dx/l,uy=dy/l,hl=Math.max(9,w*1.5),hw=Math.max(5,w*1.1);var bx=x2-ux*hl,by=y2-uy*hl;svg.appendChild(el("line",{x1:x1,y1:y1,x2:bx,y2:by,stroke:col,"stroke-width":w}));svg.appendChild(el("path",{d:"M"+x2+" "+y2+"L"+(bx-uy*hw)+" "+(by+ux*hw)+"L"+(bx+uy*hw)+" "+(by-ux*hw)+"z",fill:col}))}
+  function box(x,y,w,h,titel,sub,u){
+    svg.appendChild(el("rect",{x:x,y:y,width:w,height:h,rx:9,fill:u===undefined?"#fff":farbe(u),stroke:"#1f1d18","stroke-width":2}));
+    svg.appendChild(el("text",{x:x+w/2,y:y+(sub?18:h/2+5),"text-anchor":"middle","font-size":13,"font-weight":700},titel));
+    if(sub)svg.appendChild(el("text",{x:x+w/2,y:y+34,"text-anchor":"middle","font-size":11},sub));
+  }
+  function stoff(x,y,t){svg.appendChild(el("text",{x:x,y:y,"text-anchor":"middle","font-size":13,"font-weight":700,fill:"#1f1d18"},t))}
+  function rechne(){
+    var D=p.last,mg=p.mg,b6=p.b6;
+    var capHK=100*mg,capPFK=95*mg,capPK=110*mg,capTA=20*b6;
+    var synth=Math.min(p.prot,8+(D>=90?4:D>=55?2:0));
+    var rest=p.prot-synth;
+    var aa=Math.min(rest,capTA);
+    if(p.fb)aa=Math.min(aa,Math.max(rest*0.5,Math.min(rest,D*0.15)));
+    var harn=aa;
+    var stau=Math.max(0,rest-Math.min(rest,capTA));
+    var need=Math.max(0,D-aa);
+    var gly=p.fb?Math.min(need,capHK,capPFK,capPK):Math.min(capHK,capPFK,capPK);
+    var atp=gly+aa,deck=Math.min(1,atp/D),ueber=Math.max(0,atp-D);
+    var uHK=gly/capHK,uPFK=gly/capPFK,uPK=gly/capPK,uTA=capTA?Math.min(rest,capTA)/capTA:1;
+    while(svg.firstChild)svg.removeChild(svg.firstChild);
+    var defs=el("defs",{});var mk=el("marker",{id:"s2pf",viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:11,markerHeight:11,markerUnits:"userSpaceOnUse",orient:"auto"});mk.appendChild(el("path",{d:"M0 0L10 5L0 10z",fill:"#1f1d18"}));defs.appendChild(mk);svg.appendChild(defs);
+    var s=function(f){return 2+f/6};
+    stoff(36,70,"Glucose");
+    pfeil(68,65,96,65,s(gly)); box(98,40,96,48,"Hexokinase","Mg-ATP",uHK);
+    pfeil(194,65,214,65,s(gly)); stoff(240,70,"F6P");
+    pfeil(262,65,282,65,s(gly)); box(285,40,96,48,"PFK","Schlüsselenzym",uPFK);
+    pfeil(381,65,401,65,s(gly)); box(404,40,96,48,"Pyruvatkinase","Mg-ATP",uPK);
+    pfeil(500,65,530,110,s(gly));
+    box(520,112,120,60,"Citratzyklus +","Atmungskette");
+    pfeil(640,142,662,142,s(atp));
+    /* Batterie */
+    svg.appendChild(el("rect",{x:665,y:100,width:46,height:90,rx:6,fill:"#fff",stroke:"#1f1d18","stroke-width":2}));
+    svg.appendChild(el("rect",{x:680,y:94,width:16,height:7,rx:2,fill:"#1f1d18"}));
+    var bh=84*deck;svg.appendChild(el("rect",{x:668,y:187-bh,width:40,height:bh,rx:4,fill:deck>=0.99?"#c6f432":"#f3b562"}));
+    stoff(688,212,"ATP");
+    /* Rückkopplung */
+    if(p.fb){var hem=gly<capPFK-0.5;svg.appendChild(el("path",{d:"M688 94 C688 10, 340 0, 333 38",fill:"none",stroke:"#c8322b","stroke-width":hem?3:1.2,"stroke-dasharray":"6 5"}));svg.appendChild(el("text",{x:510,y:14,"text-anchor":"middle","font-size":12,fill:"#c8322b","font-weight":700},hem?"ATP hemmt PFK (Bedarf gedeckt)":"Hemmung schwach (ATP wird gebraucht)"))}
+    /* Aminosäureweg */
+    box(10,250,90,44,"Whey/Nahrung","Protein");
+    pfeil(100,272,125,272,s(p.prot)); stoff(165,277,"Aminosäuren");
+    pfeil(165,258,165,215,s(synth)); box(110,170,110,42,"Muskelprotein","braucht Training");
+    pfeil(205,272,235,272,s(Math.min(rest,capTA))); box(238,248,110,48,"Transaminase","Coenzym PLP (B6)",uTA);
+    pfeil(348,262,515,160,s(aa));
+    pfeil(348,285,395,285,s(harn),"#6a6457"); stoff(445,290,"N → Harnstoff");
+    if(stau>0.5){svg.appendChild(el("text",{x:293,y:318,"text-anchor":"middle","font-size":12,fill:"#c8322b","font-weight":700},"Rückstau: Aminosäureabbau verlangsamt"))}
+    $("#s2deck").textContent=Math.round(deck*100)+" %"+(ueber>0.5?" (+"+Math.round(ueber)+" Überschuss)":"");
+    var eng="keiner";
+    var us=[["Hexokinase",uHK],["PFK",uPFK],["Pyruvatkinase",uPK]];
+    if(deck<0.99){us.sort(function(a,b){return b[1]-a[1]});eng=us[0][0]+(us[0][0]==="PFK"?"":" / PFK")+" (Mg-Mangel)";}
+    if(stau>0.5)eng=(eng==="keiner"?"":eng+" · ")+"Transaminase (B6-Mangel)";
+    $("#s2eng").textContent=eng;
+    $("#s2harn").textContent=Math.round(harn)+" Einheiten";
+    var m;
+    if(!p.fb)m="Gedankenexperiment ohne Regulation: Die Glykolyse läuft mit voller Kapazität, obwohl kaum ATP gebraucht wird. Es entsteht ein Überschuss – Glucose würde verschwendet. Die allosterische Hemmung passt die ATP-Bildung an den Bedarf an.";
+    else if(deck<0.99)m="Der Bedarf wird nicht gedeckt: Durch Magnesiummangel sind die Mg-ATP-abhängigen Kinasen am Limit, die PFK wird zum Engpass. Nur in so einer Situation verbessert eine Ergänzung den Energiestoffwechsel.";
+    else if(stau>0.5)m="Vitamin-B6-Mangel: Die Transaminase ist am Limit, überschüssige Aminosäuren werden langsamer abgebaut. Für die Energieversorgung springt die Glykolyse ein.";
+    else if(p.mg>0.96||p.b6>0.96||p.prot>12)m="Bedarf gedeckt – genau wie ohne Supplement. Die Kapazität steigt kaum (Enzyme fast gesättigt), und mehr Durchsatz wird nicht gebraucht: ATP hemmt die PFK. Zusätzliches Protein wird vor allem abgebaut, der Stickstoff als Harnstoff ausgeschieden.";
+    else m="Bedarf gedeckt. Die PFK arbeitet unter ihrer Kapazität, weil ATP sie allosterisch hemmt: Der Durchsatz richtet sich nach dem Bedarf.";
+    $("#s2msg").textContent=m;
+  }
+  rechne();
+})();
+
+/* ---------- Biuret ---------- */
+(function(){
+  var svg=$("#biuretSvg");
+  function mix(a,b,t){var pa=[parseInt(a.substr(1,2),16),parseInt(a.substr(3,2),16),parseInt(a.substr(5,2),16)],pb=[parseInt(b.substr(1,2),16),parseInt(b.substr(3,2),16),parseInt(b.substr(5,2),16)];return "rgb("+pa.map(function(v,i){return Math.round(v+(pb[i]-v)*t)}).join(",")+")"}
+  function glas(g){
+    while(svg.firstChild)svg.removeChild(svg.firstChild);
+    var t=Math.min(1,g/10),c=g<0.3?"#8fc2ec":mix("#a98ad8","#4a1f7a",t);
+    svg.appendChild(el("path",{d:"M120 20 v140 a30 30 0 0 0 60 0 v-140",fill:"#f4f8fb",stroke:"#1f1d18","stroke-width":2}));
+    svg.appendChild(el("path",{d:"M121 80 v80 a29 29 0 0 0 58 0 v-80z",fill:c}));
+    svg.appendChild(el("rect",{x:112,y:14,width:76,height:8,rx:3,fill:"#1f1d18"}));
+    for(var i=0;i<=5;i++){svg.appendChild(el("rect",{x:215,y:30+i*24,width:30,height:20,fill:i===0?"#8fc2ec":mix("#a98ad8","#4a1f7a",i/5),stroke:"#ddd2bb"}));svg.appendChild(el("text",{x:252,y:45+i*24,"font-size":11},i*2+" g"))}
+    svg.appendChild(el("text",{x:230,y:22,"font-size":11,"text-anchor":"middle"},"Skala /100 ml"));
+  }
+  glas(0);
+  var txt={"0":"Blau: keine Peptidbindungen (Negativkontrolle).","3.4":"Hellviolett: Milch enthält etwa 3,4 g Protein pro 100 ml.","8":"Kräftig violett: reines Whey-Pulver, 3 g in 30 ml ≈ 8 g Protein pro 100 ml (Referenz).","5.2":"Deutlich heller als die Whey-Referenz bei gleicher Pulvermenge! Nur ca. 5 g Protein pro 100 ml statt erwarteter 8 g. Wo ist der Rest?","0.1":"Blau – obwohl Glycin eine Aminosäure ist und Stickstoff enthält. Freie Aminosäuren haben keine Peptidbindungen.","9.5":"Sehr kräftig violett: Eiklar ist sehr proteinreich (Positivkontrolle)."};
+  $$("#biuretWahl button").forEach(function(b){b.addEventListener("click",function(){$$("#biuretWahl button").forEach(function(x){x.classList.toggle("an",x===b)});glas(parseFloat(b.dataset.p));$("#biuretMsg").textContent=txt[b.dataset.p]})});
+})();
+
+/* ---------- Quellen-Check ---------- */
+(function(){
+  var q=["Post von leon.lifts (Instagram, Anzeige)","Produktseite der MaxGain Nutrition GmbH","BfR-Stellungnahme zu Höchstmengen (2021/2024)","Verbraucherzentrale: Marktcheck Magnesium","DGE-Positionspapier „Proteinzufuhr im Sport“ (2020)","Chatbot-Antwort aus dem KI-Check"];
+  var k=["Wer?","Absicht?","Belege?","Aktuell?"];
+  var st=speicher.lies("quellen",{});
+  var box=$("#quellenBox");
+  q.forEach(function(name,i){
+    var d=document.createElement("div");d.className="quelle";
+    var h="<strong>"+name+"</strong><div class='krit'>";
+    k.forEach(function(kr,j){var id="q"+i+"_"+j;h+="<span>"+kr+"</span><select id='"+id+"' aria-label='"+kr+" – "+name+"'><option value=''>–</option><option>✓ überzeugend</option><option>? unklar</option><option>✗ kritisch</option></select>"});
+    h+="</div>";d.innerHTML=h;box.appendChild(d);
+    k.forEach(function(kr,j){var s=$("#q"+i+"_"+j);if(st[s.id])s.value=st[s.id];s.addEventListener("change",function(){st[s.id]=s.value;speicher.schreib("quellen",st)})});
+  });
+})();
+
+/* ---------- Timer ---------- */
+(function(){
+  var rest=120,iv=null,u=$("#uhr");
+  function zeig(){var m=Math.floor(rest/60),s=rest%60;u.textContent=(m<10?"0":"")+m+":"+(s<10?"0":"")+s;u.style.color=rest<=15?"#ff6b5e":""}
+  $$("[data-t]").forEach(function(b){b.addEventListener("click",function(){clearInterval(iv);rest=+b.dataset.t;zeig();iv=setInterval(function(){rest--;zeig();if(rest<=0)clearInterval(iv)},1000)})});
+  $("#uhrStop").addEventListener("click",function(){clearInterval(iv)});
+})();
+
+/* ---------- Entscheidungsmatrix ---------- */
+(function(){
+  var krit=["Gesundheitsschutz","Wissenschaftliche Belege","Ehrliche Verbraucherinformation","Selbstbestimmung der Käufer:innen","Kosten","Nachhaltigkeit"];
+  var opt=["A: unverändert","B: Auflagen","C: Verkaufsstopp"];
+  var st=speicher.lies("matrix",{});
+  var box=$("#matrixBox");
+  var h='<div class="tabwrap"><table><tr><th>Kriterium</th><th>Gewicht (0–3)</th>';
+  opt.forEach(function(o){h+="<th>"+o+"</th>"});h+="</tr>";
+  krit.forEach(function(kr,i){
+    h+="<tr><td><input type='text' value='"+(st["n"+i]||kr)+"' data-k='n"+i+"' style='width:100%' aria-label='Kriterium "+(i+1)+"'></td>";
+    h+="<td><input type='number' min='0' max='3' value='"+(st["g"+i]!==undefined?st["g"+i]:1)+"' data-k='g"+i+"' style='width:4rem' aria-label='Gewicht'></td>";
+    opt.forEach(function(o,j){h+="<td><input type='number' min='0' max='3' value='"+(st["o"+i+"_"+j]!==undefined?st["o"+i+"_"+j]:"")+"' data-k='o"+i+"_"+j+"' style='width:4rem' aria-label='"+o+"'></td>"});
+    h+="</tr>";
+  });
+  h+="<tr><th>Summe</th><td></td>";opt.forEach(function(o,j){h+="<th id='sum"+j+"'>0</th>"});h+="</tr></table></div><div id='matrixBalken' style='margin-top:.6rem'></div>";
+  box.innerHTML=h;
+  function rech(){
+    var sums=[0,0,0];
+    krit.forEach(function(kr,i){var g=+(st["g"+i]!==undefined?st["g"+i]:1)||0;for(var j=0;j<3;j++){sums[j]+=g*(+(st["o"+i+"_"+j])||0)}});
+    var mx=Math.max.apply(null,sums.concat([1]));
+    var b="";sums.forEach(function(s,j){$("#sum"+j).textContent=s;b+="<div style='display:flex;align-items:center;gap:.5rem;margin:.25rem 0'><span style='width:9rem;font-size:.88rem;font-weight:700'>"+opt[j]+"</span><span style='height:16px;border-radius:6px;background:"+["#2a5db0","#2f8f5b","#c8322b"][j]+";width:"+(s/mx*60)+"%'></span><span class='klein'>"+s+"</span></div>"});
+    $("#matrixBalken").innerHTML=b;
+  }
+  $$("input",box).forEach(function(inp){inp.addEventListener("input",function(){st[inp.dataset.k]=inp.value;speicher.schreib("matrix",st);rech()})});
+  rech();
+})();
+
+/* ---------- Kompetenzraster ---------- */
+(function(){
+  var items=["Ich kann erklären, wie Cofaktoren Enzyme aktivieren.","Ich kann erklären, warum mehr Cofaktor nicht automatisch mehr ATP bedeutet.","Ich kann die Regulation eines mehrstufigen Stoffwechselwegs am Beispiel der PFK erklären.","Ich kann Quellen nach Herkunft und Absicht beurteilen.","Ich kann eine Entscheidung kriteriengeleitet begründen."];
+  var stufen=["noch nicht","mit Hilfe","sicher","kann es erklären"];
+  var st=speicher.lies("raster",{});var box=$("#rasterBox");
+  items.forEach(function(t,i){
+    var d=document.createElement("div");d.className="aussage";
+    var h="<div>"+t+"</div><div class='wahl'>";stufen.forEach(function(s,j){h+="<button data-w='"+j+"'>"+s+"</button>"});d.innerHTML=h+"</div>";
+    $$("button",d).forEach(function(b){if(String(st[i])===b.dataset.w)b.classList.add("an");b.addEventListener("click",function(){st[i]=b.dataset.w;speicher.schreib("raster",st);$$("button",d).forEach(function(x){x.classList.toggle("an",x===b)})})});
+    box.appendChild(d);
+  });
+  var p=document.createElement("p");p.className="klein";p.textContent="Wähle bei „noch nicht“ oder „mit Hilfe“ die passende Stelle in ① oder ② und arbeite die Lernhilfen noch einmal durch.";box.appendChild(p);
+})();
+
+/* ---------- Quiz ---------- */
+(function(){
+  var F=[
+   {f:"Was ist ein Cofaktor?",o:["Ein Enzym, das andere Enzyme hemmt","Ein Nicht-Protein-Bestandteil, den ein Enzym für seine Aktivität braucht","Das Substrat eines Enzyms","Ein Abbauprodukt der Glykolyse"],r:1,e:"Cofaktoren sind Metall-Ionen oder organische Coenzyme; erst mit ihnen wird das Apoenzym zum aktiven Holoenzym."},
+   {f:"In welcher Form nutzen Kinasen ATP?",o:["als freies ATP ohne Ionen","als Mg-ATP-Komplex","als Zn-ADP","als Pyridoxalphosphat"],r:1,e:"ATP liegt in der Zelle überwiegend als Mg-ATP-Komplex vor; Kinasen wie Hexokinase und PFK setzen ihn um."},
+   {f:"Vitamin B6 wirkt als Coenzym PLP vor allem bei …",o:["Transaminasen im Aminosäurestoffwechsel","der ATP-Synthase","der Fettverdauung im Darm","der Fotosynthese"],r:0,e:"PLP überträgt Aminogruppen; so kann das C-Gerüst von Aminosäuren im Citratzyklus genutzt werden."},
+   {f:"Jemand mit ausreichender Mg-Versorgung verdreifacht seine Mg-Zufuhr. Was folgt?",o:["Die Enzymaktivität verdreifacht sich","Die ATP-Bildung verdreifacht sich","Die Enzymaktivität steigt kaum, weil die Enzyme schon weitgehend gesättigt sind","Die Enzyme werden zerstört"],r:2,e:"Sättigung: Fast alle Enzyme sind bereits Holoenzyme. Zusätzlich steigt das Risiko für Nebenwirkungen."},
+   {f:"Was ist der geschwindigkeitsbestimmende Schritt?",o:["Der erste Schritt eines Weges","Der Schritt mit dem meisten Produkt","Der langsamste Schritt, der den Gesamtdurchsatz begrenzt","Jeder Schritt mit ATP"],r:2,e:"Wie die Baustelle auf der Autobahn: Der langsamste Schritt begrenzt den Durchsatz."},
+   {f:"Die Phosphofructokinase wird allosterisch gehemmt durch …",o:["viel AMP","viel ATP","viel Glucose","viel Magnesium"],r:1,e:"Viel ATP signalisiert: Bedarf gedeckt. ATP hemmt die PFK (Endprodukthemmung), AMP/ADP aktivieren sie."},
+   {f:"Warum fällt die Biuret-Probe bei einer Glycin-Lösung negativ aus?",o:["Glycin enthält keinen Stickstoff","Biuret weist Peptidbindungen nach, freie Aminosäuren haben keine","Glycin zerstört das Kupfer","Die Lösung war zu kalt"],r:1,e:"Der violette Komplex entsteht mit Peptidbindungen. Deshalb kann man mit der Biuret-Probe Protein von zugesetzten freien Aminosäuren unterscheiden."},
+   {f:"Was passiert mit Aminosäuren, die weder für Proteine noch akut für Energie gebraucht werden?",o:["Sie werden als Muskel gespeichert","Sie werden abgebaut, der Stickstoff wird als Harnstoff ausgeschieden","Sie bleiben unverändert im Blut","Sie werden zu Vitaminen"],r:1,e:"Es gibt keinen Aminosäurespeicher. Überschuss wird abgebaut; das C-Gerüst wird verwertet, N als Harnstoff ausgeschieden."},
+   {f:"Ab wann haben Erwachsene laut DGE einen erhöhten Proteinbedarf?",o:["ab 1 h Sport pro Woche","bei mehr als 5 h Sport pro Woche","nur im Leistungssport ab 20 h","nie"],r:1,e:"Bis 5 h Sport pro Woche genügen 0,8 g/kg; darüber je nach Ziel etwa 1,2–2,0 g/kg – meist über normale Ernährung erreichbar."},
+   {f:"„Magnesium trägt zu einem normalen Energiestoffwechsel bei.“ Diese Aussage …",o:["ist verboten","ist zugelassen, belegt aber keinen Zusatznutzen bei guter Versorgung","beweist eine Leistungssteigerung um 300 %","gilt nur für Medikamente"],r:1,e:"Ein zugelassener Health Claim beschreibt die normale Funktion. Mehr Leistung bei ausreichender Versorgung folgt daraus nicht."},
+   {f:"Woran erkennt man beim Post von leon.lifts vor allem ein Interesse an Verkauf?",o:["an den vielen Likes","am Rabattcode und der Kennzeichnung als bezahlte Partnerschaft","an den Emojis","an der Uhrzeit"],r:1,e:"Rabattcode und „Bezahlte Partnerschaft“ zeigen: Der Autor verdient am Verkauf – wichtig für die Quellenkritik."},
+   {f:"Was gehört zu einer kriteriengeleiteten Entscheidung?",o:["Spontan nach Gefühl entscheiden","Die Meinung der Mehrheit übernehmen","Kriterien benennen und gewichten, Optionen vergleichen, begründen und Folgen reflektieren","Nur wissenschaftliche Fakten aufzählen"],r:2,e:"Fakten allein entscheiden nichts: Erst die Gewichtung von Kriterien (Werten) führt zu einer begründeten Entscheidung."}
+  ];
+  var box=$("#quizBox"),st=speicher.lies("quiz",{});
+  function punkte(){var r=0,n=0;F.forEach(function(q,i){if(st[i]!==undefined){n++;if(st[i]===q.r)r++}});$("#quizPunkte").textContent=r+" / "+n+(n===F.length?(r>=10?" – stark! 🏆":r>=7?" – gut, schau dir die Erklärungen an":" – wiederhole ① und ②"):"")}
+  function baue(){
+    box.innerHTML="";
+    F.forEach(function(q,i){
+      var d=document.createElement("div");d.className="frage";
+      var h="<strong>"+(i+1)+". "+q.f+"</strong>";
+      q.o.forEach(function(o,j){h+="<button class='opt' data-j='"+j+"'>"+o+"</button>"});
+      h+="<div class='erk'></div>";d.innerHTML=h;
+      function aufl(j){
+        $$(".opt",d).forEach(function(b){var bj=+b.dataset.j;b.disabled=true;if(bj===q.r)b.classList.add("richtig");else if(bj===j)b.classList.add("falsch")});
+        var e=$(".erk",d);e.style.display="block";e.innerHTML=(j===q.r?"✅ Richtig. ":"❌ Nicht ganz. ")+q.e;
+      }
+      $$(".opt",d).forEach(function(b){b.addEventListener("click",function(){var j=+b.dataset.j;st[i]=j;speicher.schreib("quiz",st);aufl(j);punkte()})});
+      if(st[i]!==undefined)aufl(st[i]);
+      box.appendChild(d);
+    });
+    punkte();
+  }
+  $("#quizReset").addEventListener("click",function(){st={};speicher.schreib("quiz",st);baue()});
+  baue();
+})();
+
+zeige();
+})();
+</script>
+</body>
+</html>
