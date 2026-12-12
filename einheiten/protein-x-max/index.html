@@ -199,7 +199,7 @@ footer{max-width:1100px;margin:0 auto;padding:1.5rem 1rem 3rem;color:var(--grau)
   <div class="tabwrap" style="margin-top:1rem"><table>
     <tr><th>Stunde</th><th>Was passiert?</th></tr>
     <tr><td>① Der Fall</td><td>Post und Etikett prüfen · Was sind Cofaktoren? · Simulation 1</td></tr>
-    <tr><td>② Das Labor</td><td>Engpass und Regulation im Stoffwechsel · Simulation 2 · Biuret-Probe</td></tr>
+    <tr><td>② Das Labor</td><td>Engpass und Regulation im Stoffwechsel · Simulation 2</td></tr>
     <tr><td>③ Das Hearing</td><td>Rollen vorbereiten · Anhörung · Entscheidung</td></tr>
   </table></div>
   <div class="weiter"><span></span><a class="btn" href="#s1">Los geht's →</a></div>
@@ -323,19 +323,7 @@ footer{max-width:1100px;margin:0 auto;padding:1.5rem 1rem 3rem;color:var(--grau)
     <details class="loesung"><summary>Lösung</summary><div>a) und b) decken den Bedarf gleich gut – die Supplemente bringen keinen Vorteil, die Shakes erhöhen nur den Harnstoff. c) Bei Mg-Mangel wird die PFK zum Engpass, der Bedarf wird nicht gedeckt. Nur hier hilft Ergänzung.</div></details>
   </div>
 
-  <h3>Prüflabor: Ist drin, was draufsteht?</h3>
-  <p>Die Biuret-Probe färbt <strong>Peptidbindungen</strong> violett – je mehr Protein, desto dunkler. Im Fachraum: 2 ml Probe + 2 ml verdünnte Natronlauge + 3–5 Tropfen Kupfersulfat-Lösung (1 %). <strong>Schutzbrille und Handschuhe!</strong> Ohne Fachraum: virtuelles Labor.</p>
-  <div class="karte">
-    <div class="seg" id="biuretWahl">
-      <button data-p="0">Wasser</button><button data-p="8">Whey (Referenz)</button><button data-p="5.2">PROTEIN X MAX</button><button data-p="0.1">Glycin-Lösung</button>
-    </div>
-    <svg id="biuretSvg" viewBox="0 0 300 200" role="img" aria-label="Reagenzglas mit Farbreaktion der Biuret-Probe"></svg>
-    <div class="meldung" id="biuretMsg" aria-live="polite">Wähle eine Probe.</div>
-  </div>
-  <div class="aufgabe">
-    <span class="nr">A4</span>PROTEIN X MAX färbt sich schwächer als reines Whey – obwohl das Etikett 24 g Protein verspricht. <span class="op">Stelle</span> mithilfe des Glycin-Ergebnisses eine Hypothese <span class="op">auf</span>.
-    <details class="loesung"><summary>Lösung</summary><div>Freie Aminosäuren (wie Glycin) haben keine Peptidbindungen und reagieren nicht. Vermutlich wurde das Pulver mit billigen Aminosäuren gestreckt („Amino-Spiking“). Eine Stickstoffmessung zählt sie trotzdem als „Protein“ mit.</div></details>
-  </div>
+  <div class="kasten info"><h4>🔍 Modellkritik</h4>Was fehlt im Modell? Denkt an Fette als Energieträger, Laktat beim Sprint und Kreatinphosphat.</div>
   <div class="weiter"><a class="btn hell" href="#s1">← ① Der Fall</a><a class="btn" href="#s3">③ Das Hearing →</a></div>
 </section>
 
@@ -357,7 +345,6 @@ footer{max-width:1100px;margin:0 auto;padding:1.5rem 1rem 3rem;color:var(--grau)
     </ul></div></div>
     <div class="rolle"><div class="rk" style="background:#c8322b"><span>🛡️ Verbraucherzentrale</span></div><div class="rb"><ul class="klein">
       <li><a href="https://www.vzbv.de/publikationen/magnesiumhaltige-nahrungsergaenzungsmittel-haeufig-ueberdosiert" target="_blank" rel="noopener">Marktcheck Magnesium</a>: Wie viele Produkte waren überdosiert?</li>
-      <li>Biuret-Befund aus ② nutzen.</li>
       <li>Wer steckt hinter dem Post – und mit welcher Absicht?</li>
     </ul></div></div>
     <div class="rolle"><div class="rk" style="background:#2f8f5b"><span>🔬 Wissenschaft</span></div><div class="rb"><ul class="klein">
@@ -398,7 +385,7 @@ footer{max-width:1100px;margin:0 auto;padding:1.5rem 1rem 3rem;color:var(--grau)
 
   <h3>3 · Und du? (5 min)</h3>
   <div class="aufgabe">
-    <span class="nr">A5</span><span class="op">Nimm Stellung</span>: Welche Option empfiehlst du – und würdest du PROTEIN X MAX selbst nehmen? <span class="op">Begründe</span> mit einem Kriterium und einem Stoffwechsel-Argument (Heft).
+    <span class="nr">A4</span><span class="op">Nimm Stellung</span>: Welche Option empfiehlst du – und würdest du PROTEIN X MAX selbst nehmen? <span class="op">Begründe</span> mit einem Kriterium und einem Stoffwechsel-Argument (Heft).
     <details class="hilfe"><summary>Formulierungshilfe</summary><div>„Ich empfehle Option …, weil mir … am wichtigsten ist. Biologisch spricht dafür, dass … Dagegen spricht zwar …, aber …“</div></details>
   </div>
   <div class="weiter"><a class="btn hell" href="#s2">← ② Das Labor</a><a class="btn" href="#test">Selbsttest →</a></div>
@@ -561,24 +548,6 @@ window.addEventListener("hashchange",zeige);
   rechne();
 })();
 
-/* ---------- Biuret ---------- */
-(function(){
-  var svg=$("#biuretSvg");
-  function mix(a,b,t){var pa=[parseInt(a.substr(1,2),16),parseInt(a.substr(3,2),16),parseInt(a.substr(5,2),16)],pb=[parseInt(b.substr(1,2),16),parseInt(b.substr(3,2),16),parseInt(b.substr(5,2),16)];return "rgb("+pa.map(function(v,i){return Math.round(v+(pb[i]-v)*t)}).join(",")+")"}
-  function glas(g){
-    while(svg.firstChild)svg.removeChild(svg.firstChild);
-    var t=Math.min(1,g/10),c=g<0.3?"#8fc2ec":mix("#a98ad8","#4a1f7a",t);
-    svg.appendChild(el("path",{d:"M120 20 v140 a30 30 0 0 0 60 0 v-140",fill:"#f4f8fb",stroke:"#1f1d18","stroke-width":2}));
-    svg.appendChild(el("path",{d:"M121 80 v80 a29 29 0 0 0 58 0 v-80z",fill:c}));
-    svg.appendChild(el("rect",{x:112,y:14,width:76,height:8,rx:3,fill:"#1f1d18"}));
-    for(var i=0;i<=5;i++){svg.appendChild(el("rect",{x:215,y:30+i*24,width:30,height:20,fill:i===0?"#8fc2ec":mix("#a98ad8","#4a1f7a",i/5),stroke:"#ddd2bb"}));svg.appendChild(el("text",{x:252,y:45+i*24,"font-size":11},i*2+" g"))}
-    svg.appendChild(el("text",{x:230,y:22,"font-size":11,"text-anchor":"middle"},"Skala /100 ml"));
-  }
-  glas(0);
-  var txt={"0":"Blau: keine Peptidbindungen (Negativkontrolle).","3.4":"Hellviolett: Milch enthält etwa 3,4 g Protein pro 100 ml.","8":"Kräftig violett: reines Whey-Pulver, 3 g in 30 ml ≈ 8 g Protein pro 100 ml (Referenz).","5.2":"Deutlich heller als die Whey-Referenz bei gleicher Pulvermenge! Nur ca. 5 g Protein pro 100 ml statt erwarteter 8 g. Wo ist der Rest?","0.1":"Blau – obwohl Glycin eine Aminosäure ist und Stickstoff enthält. Freie Aminosäuren haben keine Peptidbindungen.","9.5":"Sehr kräftig violett: Eiklar ist sehr proteinreich (Positivkontrolle)."};
-  $$("#biuretWahl button").forEach(function(b){b.addEventListener("click",function(){$$("#biuretWahl button").forEach(function(x){x.classList.toggle("an",x===b)});glas(parseFloat(b.dataset.p));$("#biuretMsg").textContent=txt[b.dataset.p]})});
-})();
-
 /* ---------- Timer ---------- */
 (function(){
   var rest=120,iv=null,u=$("#uhr");
@@ -621,11 +590,10 @@ window.addEventListener("hashchange",zeige);
    {f:"Jemand ist gut mit Mg versorgt und verdreifacht die Zufuhr. Was passiert?",o:["Die ATP-Bildung verdreifacht sich","Die Enzymaktivität steigt kaum – die Enzyme sind schon fast gesättigt","Die Enzyme werden zerstört"],r:1,e:"Sättigung: Fast alle Enzyme sind schon aktiv. Dafür steigt das Risiko für Nebenwirkungen."},
    {f:"Die PFK wird allosterisch gehemmt durch …",o:["viel ATP","viel Glucose","viel Magnesium"],r:0,e:"Viel ATP heißt: Bedarf gedeckt. So wird ATP nach Bedarf gebildet."},
    {f:"Was ist der geschwindigkeitsbestimmende Schritt?",o:["Der erste Schritt","Der langsamste Schritt, der das Tempo begrenzt","Jeder Schritt mit ATP"],r:1,e:"Wie die Baustelle auf der Autobahn."},
-   {f:"Was passiert mit überschüssigen Aminosäuren aus Shakes?",o:["Sie werden als Muskel gespeichert","Sie werden abgebaut, der Stickstoff wird als Harnstoff ausgeschieden","Sie werden zu Vitaminen"],r:1,e:"Muskelaufbau braucht Training. Überschuss wird abgebaut."},
-   {f:"Warum ist die Biuret-Probe bei Glycin-Lösung negativ?",o:["Glycin enthält keinen Stickstoff","Freie Aminosäuren haben keine Peptidbindungen","Die Lösung war zu kalt"],r:1,e:"Biuret weist Peptidbindungen nach – damit fällt gestrecktes Pulver auf."}
+   {f:"Was passiert mit überschüssigen Aminosäuren aus Shakes?",o:["Sie werden als Muskel gespeichert","Sie werden abgebaut, der Stickstoff wird als Harnstoff ausgeschieden","Sie werden zu Vitaminen"],r:1,e:"Muskelaufbau braucht Training. Überschuss wird abgebaut."}
   ];
   var box=$("#quizBox"),st=speicher.lies("quiz2",{});
-  function punkte(){var r=0,n=0;F.forEach(function(q,i){if(st[i]!==undefined){n++;if(st[i]===q.r)r++}});$("#quizPunkte").textContent=r+" / "+n+(n===F.length?(r>=5?" – stark! 🏆":" – schau dir die Erklärungen an"):"")}
+  function punkte(){var r=0,n=0;F.forEach(function(q,i){if(st[i]!==undefined){n++;if(st[i]===q.r)r++}});$("#quizPunkte").textContent=r+" / "+n+(n===F.length?(r>=4?" – stark! 🏆":" – schau dir die Erklärungen an"):"")}
   function baue(){
     box.innerHTML="";
     F.forEach(function(q,i){
